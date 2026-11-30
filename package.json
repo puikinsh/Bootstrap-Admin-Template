@@ -84,7 +84,7 @@
     "bootstrap-icons": "^1.13.2",
     "chart.js": "^4.6.1",
     "chartjs-chart-treemap": "^4.2.2",
-    "chartjs-plugin-zoom": "^2.2.0",
+    "chartjs-plugin-zoom": "^3.0.2",
     "prismjs": "^1.30.0",
     "sweetalert2": "^11.26.25"
   },

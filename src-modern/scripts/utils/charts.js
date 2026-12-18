@@ -65,6 +65,48 @@ Chart.register(
 
 export { Chart };
 
+// Translate the canvas display only. Exports and filters use the original data.
+function localizeChartLabels(Chart) {
+  const legends = Chart.defaults.plugins.legend.labels;
+  const generate = legends.generateLabels;
+  const ticks = Chart.defaults.scales.category.ticks;
+  const format = ticks.callback;
+  const labels = {
+    products: ['Productos', 'المنتجات'],
+    services: ['Servicios', 'الخدمات'],
+    sales: ['Ventas', 'المبيعات'],
+    revenue: ['Ingresos', 'الإيرادات'],
+    profit: ['Beneficio', 'الأرباح'],
+    visits: ['Visitas', 'الزيارات'],
+    pageviews: ['Páginas vistas', 'مشاهدات الصفحات'],
+    'new users': ['Nuevos usuarios', 'المستخدمون الجدد']
+  };
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function localize(value) {
+    const lang = document.documentElement.lang;
+    if (lang === 'en' || typeof value !== 'string') {
+      return value;
+    }
+    const month = months.indexOf(value);
+    if (month >= 0) {
+      return new Date(2026, month, 1).toLocaleString(lang, { month: 'short' });
+    }
+    if (/^Day \d+$/.test(value)) {
+      return value.replace('Day', lang === 'ar' ? 'اليوم' : 'Día');
+    }
+    return labels[value.toLowerCase()]?.[lang === 'es' ? 0 : 1] || value;
+  }
+  ticks.callback = function (...args) {
+    return localize(format.apply(this, args));
+  };
+  legends.generateLabels = function (...args) {
+    return generate.apply(this, args).map(item => ({ ...item, text: localize(item.text) }));
+  };
+}
+
+
+localizeChartLabels(Chart);
+
 // ── Tokens ────────────────────────────────────────────────────────────────
 
 function token(name, fallback) {
@@ -95,6 +137,8 @@ export function applyChartTheme() {
   d.font.family = getComputedStyle(document.body).fontFamily || token('--bs-body-font-family', 'sans-serif');
   d.font.size = 12;
   d.color = muted;
+  d.locale = document.documentElement.lang;
+  d.plugins.legend.rtl = document.documentElement.dir === 'rtl';
   d.borderColor = border;
   d.responsive = true;
   d.maintainAspectRatio = false;
@@ -164,7 +208,7 @@ applyChartTheme();
 new MutationObserver(() => {
   applyChartTheme();
   Object.values(Chart.instances).forEach((chart) => chart.update('none'));
-}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme', 'lang'] });
 
 // ── Mounting ──────────────────────────────────────────────────────────────
 

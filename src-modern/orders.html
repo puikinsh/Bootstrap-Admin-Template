@@ -43,46 +43,18 @@
                         </button>
 
                         <!-- Search Bar with Alpine.js -->
-                        <div class="search-container flex-grow-1 mx-4" x-data="searchComponent">
-                            <div class="position-relative">
-                                <input type="search" 
-                                       class="form-control" 
-                                       placeholder="Search... (Ctrl+K)"
-                                       x-model="query"
-                                       @input="search()"
-                                       data-search-input
-                                       aria-label="Search">
-                                <i class="bi bi-search position-absolute top-50 end-0 translate-middle-y me-3"></i>
-                                
-                                <!-- Search Results Dropdown -->
-                                <div x-show="results.length > 0" 
-                                     x-transition:enter="transition ease-out duration-100"
-                                     x-transition:enter-start="opacity-0 scale-95"
-                                     x-transition:enter-end="opacity-100 scale-100"
-                                     class="position-absolute top-100 start-0 w-100 bg-white border rounded-2 shadow-lg mt-1 z-3">
-                                    <template x-for="result in results" :key="result.title">
-                                        <a :href="result.url" class="d-block px-3 py-2 text-decoration-none text-dark border-bottom">
-                                            <div class="d-flex align-items-center">
-                                                <i class="bi bi-file-text me-2 text-muted"></i>
-                                                <span x-text="result.title"></span>
-                                                <small class="ms-auto text-muted" x-text="result.type"></small>
-                                            </div>
-                                        </a>
-                                    </template>
-                                </div>
-                            </div>
-                        </div>
+                        <!-- header-search -->
 
                         <!-- Right Side Icons -->
                         <div class="navbar-nav flex-row">
                             <!-- Theme Toggle with Alpine.js -->
-                            <div x-data="themeSwitch">
+                            <div x-data="headerTheme">
                                 <button class="btn btn-outline-secondary me-2" 
                                         type="button" 
                                         @click="toggle()"
                                         data-bs-toggle="tooltip"
                                         data-bs-placement="bottom"
-                                        title="Toggle theme">
+                                        title="Toggle theme" aria-label="Toggle theme">
                                     <i class="bi bi-sun-fill" x-show="currentTheme === 'light'"></i>
                                     <i class="bi bi-moon-fill" x-show="currentTheme === 'dark'"></i>
                                 </button>
@@ -111,11 +83,11 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><h6 class="dropdown-header">Notifications</h6></li>
-                                    <li><a class="dropdown-item" href="#">New user registered</a></li>
-                                    <li><a class="dropdown-item" href="#">Server status update</a></li>
-                                    <li><a class="dropdown-item" href="#">New message received</a></li>
+                                    <li><a class="dropdown-item" href="users.html" data-activity="user">New user registered</a></li>
+                                    <li><a class="dropdown-item" href="reports.html" data-activity="report">New report available</a></li>
+                                    <li><a class="dropdown-item" href="messages.html" data-activity="message">New message received</a></li>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item text-center" href="#">View all notifications</a></li>
+                                    <li><button type="button" class="dropdown-item text-center" data-mark-read>Mark all read</button></li>
                                 </ul>
                             </div>
 
@@ -134,10 +106,10 @@
                                     <i class="bi bi-chevron-down ms-1"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
-                                    <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                                    <li><a class="dropdown-item" href="index.html?tool=team"><i class="bi bi-person me-2"></i>Team settings</a></li>
+                                    <li><a class="dropdown-item" href="settings.html"><i class="bi bi-gear me-2"></i>Settings</a></li>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                                    <li><a class="dropdown-item" href="lock-screen.html"><i class="bi bi-box-arrow-right me-2"></i>Lock screen</a></li>
                                 </ul>
                             </div>
                         </div>
@@ -155,6 +127,16 @@
                                     <i class="bi bi-speedometer2"></i>
                                     <span>Dashboard</span>
                                 </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" data-bs-toggle="collapse" data-bs-target="#toolsSubmenu" aria-controls="toolsSubmenu" aria-expanded="false">
+                                    <i class="bi bi-grid"></i>
+                                    <span>Tools</span>
+                                    <i class="bi bi-chevron-down ms-auto"></i>
+                                </a>
+                                <div class="collapse" id="toolsSubmenu">
+                                    <ul class="nav nav-submenu"></ul>
+                                </div>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" href="https://dashboardpack.com/?utm_source=metis&amp;utm_medium=sidebar&amp;utm_campaign=go_pro_metis" target="_blank" rel="noopener">
@@ -373,7 +355,7 @@
             <!-- Sidebar Backdrop (mobile overlay) -->
         <div class="sidebar-backdrop" aria-hidden="true"></div>
             <!-- Main Content -->
-            <main id="main-content" class="admin-main">
+            <main x-data="orderTable" id="main-content" class="admin-main">
                 <div class="container-fluid p-4 p-lg-4">
                     
                     <!-- Page Header -->
@@ -389,14 +371,14 @@
                             <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#bulkUpdateModal">
                                 <i class="bi bi-arrow-repeat me-2"></i>Bulk Update
                             </button>
-                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#orderModal">
+                            <button type="button" class="btn btn-primary" @click="newOrder()">
                                 <i class="bi bi-plus-lg me-2"></i>New Order
                             </button>
                         </div>
                     </div>
 
                     <!-- Order Management Container -->
-                    <div x-data="orderTable" x-init="init()">
+                    <div>
                         
                         <!-- Order Stats Widgets -->
                         <div class="row g-4 g-lg-4 mb-5">
@@ -528,7 +510,7 @@
                                         <h2 class="h5 card-title mb-0">Orders</h2>
                                     </div>
                                     <div class="col-auto">
-                                        <div class="d-flex gap-2">
+                                        <div class="d-flex flex-wrap gap-2">
                                             <!-- Search -->
                                             <div class="position-relative">
                                                 <input type="search" 
@@ -568,13 +550,25 @@
                                 </div>
                             </div>
                             <div class="card-body p-0">
+                                <div class="d-flex flex-wrap gap-2 p-3 border-bottom align-items-center" data-order-views>
+                                    <select class="form-select form-select-sm w-auto mw-100" aria-label="Saved views" x-model="viewName" @change="openView()">
+                                        <option value="">All orders</option>
+                                        <template x-for="item in savedViews" :key="item.name">
+                                            <option :value="item.name" x-text="item.name"></option>
+                                        </template>
+                                    </select>
+                                    <button class="btn btn-sm btn-outline-secondary" @click="saveView()" :disabled="savedViews.length >= 30">Save view</button>
+                                    <button class="btn btn-sm btn-outline-secondary" @click="copyView()">Copy view link</button>
+                                    <button class="btn btn-sm btn-outline-secondary" x-show="viewName" @click="deleteView()">Delete view</button>
+                                    <button class="btn btn-sm btn-outline-primary" :disabled="!selectedOrders.length" @click="exportOrders(true)">Export selected</button>
+                                </div>
                                 <!-- Bulk Actions Bar -->
                                 <div class="bulk-actions-bar p-3 bg-light border-bottom" x-show="selectedOrders.length > 0" x-transition>
-                                    <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
                                         <span class="text-muted">
                                             <span x-text="selectedOrders.length"></span> order(s) selected
                                         </span>
-                                        <div class="d-flex gap-2">
+                                        <div class="d-flex flex-wrap gap-2">
                                             <button class="btn btn-sm btn-outline-secondary" @click="bulkAction('processing')">
                                                 <i class="bi bi-arrow-clockwise me-1"></i>Mark Processing
                                             </button>
@@ -597,7 +591,7 @@
                                                     <input type="checkbox" 
                                                            class="form-check-input" 
                                                            @change="toggleAll($event.target.checked)"
-                                                           :checked="selectedOrders.length === filteredOrders.length && filteredOrders.length > 0">
+                                                           :checked="paginatedOrders.length > 0 && paginatedOrders.every(row => selectedOrders.includes(row.id))">
                                                 </th>
                                                 <th @click="sortBy('orderNumber')" class="sortable">Order #</th>
                                                 <th>Customer</th>
@@ -615,7 +609,7 @@
                                                         <input type="checkbox" 
                                                                class="form-check-input" 
                                                                :value="order.id"
-                                                               x-model="selectedOrders">
+                                                               x-model.number="selectedOrders">
                                                     </td>
                                                     <td>
                                                         <div class="fw-medium" x-text="order.orderNumber"></div>
@@ -659,17 +653,17 @@
                                                                 <i class="bi bi-three-dots"></i>
                                                             </button>
                                                             <ul class="dropdown-menu">
-                                                                <li><a class="dropdown-item" href="#" @click="viewOrder(order)">
+                                                                <li><a class="dropdown-item" href="#" @click.prevent="viewOrder(order)">
                                                                     <i class="bi bi-eye me-2"></i>View Details
                                                                 </a></li>
-                                                                <li><a class="dropdown-item" href="#" @click="trackOrder(order)">
+                                                                <li><a class="dropdown-item" href="#" @click.prevent="trackOrder(order)">
                                                                     <i class="bi bi-truck me-2"></i>Track Order
                                                                 </a></li>
-                                                                <li><a class="dropdown-item" href="#" @click="printInvoice(order)">
+                                                                <li><a class="dropdown-item" href="#" @click.prevent="printInvoice(order)">
                                                                     <i class="bi bi-printer me-2"></i>Print Invoice
                                                                 </a></li>
                                                                 <li><hr class="dropdown-divider"></li>
-                                                                <li><a class="dropdown-item text-danger" href="#" @click="cancelOrder(order)">
+                                                                <li><a class="dropdown-item text-danger" href="#" @click.prevent="cancelOrder(order)">
                                                                     <i class="bi bi-x-circle me-2"></i>Cancel Order
                                                                 </a></li>
                                                             </ul>
@@ -729,84 +723,30 @@
         </div> <!-- /.admin-wrapper -->
     </div>
 
-    <!-- Order Details Modal -->
+    <!-- New order -->
     <div class="modal fade" id="orderModal" tabindex="-1">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
+        <div class="modal-dialog">
+            <form class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Order Details</h5>
+                    <h5 class="modal-title">New Order</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <!-- Order Information -->
-                        <div class="col-lg-8">
-                            <h6 class="mb-3">Order Items</h6>
-                            <div class="table-responsive">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th>Product</th>
-                                            <th>Quantity</th>
-                                            <th>Price</th>
-                                            <th>Total</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>Sample Product</td>
-                                            <td>2</td>
-                                            <td>$49.99</td>
-                                            <td>$99.98</td>
-                                        </tr>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr>
-                                            <th colspan="3">Total:</th>
-                                            <th>$99.98</th>
-                                        </tr>
-                                    </tfoot>
-                                </table>
-                            </div>
-                        </div>
-                        
-                        <!-- Order Timeline -->
-                        <div class="col-lg-4">
-                            <h6 class="mb-3">Order Timeline</h6>
-                            <div class="order-timeline">
-                                <div class="timeline-item completed">
-                                    <div class="fw-medium">Order Placed</div>
-                                    <small class="text-muted">Jan 15, 2025 at 10:30 AM</small>
-                                </div>
-                                <div class="timeline-item completed">
-                                    <div class="fw-medium">Payment Confirmed</div>
-                                    <small class="text-muted">Jan 15, 2025 at 10:32 AM</small>
-                                </div>
-                                <div class="timeline-item active">
-                                    <div class="fw-medium">Processing</div>
-                                    <small class="text-muted">Jan 16, 2025 at 9:15 AM</small>
-                                </div>
-                                <div class="timeline-item">
-                                    <div class="fw-medium">Shipped</div>
-                                    <small class="text-muted">Pending</small>
-                                </div>
-                                <div class="timeline-item">
-                                    <div class="fw-medium">Delivered</div>
-                                    <small class="text-muted">Pending</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <label class="d-block mb-3">Customer<input class="form-control" name="name" required></label>
+                    <label class="d-block mb-3">Email<input type="email" class="form-control" name="email" required></label>
+                    <label class="d-block mb-3">Shipping address<input class="form-control" name="address" required></label>
+                    <label class="d-block mb-3">Product<input class="form-control" name="product" required></label>
+                    <label class="d-block mb-3">Quantity<input type="number" class="form-control" name="quantity" min="1" value="1" required></label>
+                    <label class="d-block mb-3">Price<input type="number" class="form-control" name="price" min="0" step="0.01" required></label>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary">Update Status</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Order</button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 
-    <!-- Bulk Update Modal -->
     <div class="modal fade" id="bulkUpdateModal" tabindex="-1">
         <div class="modal-dialog">
             <div class="modal-content">

@@ -1,3 +1,7 @@
+import { linkedRow } from '../utils/dashboard-records.js';
+import sampleProducts from '../data/products.js';
+import { Modal } from 'bootstrap';
+import { csv, details, download, importCsv, load, save, t } from '../utils/actions.js';
 import Alpine from 'alpinejs';
 import Swal from 'sweetalert2';
 import { createChart, areaGradient, cartesianScales, sliceLabelsPlugin } from '../utils/charts.js';
@@ -34,7 +38,29 @@ document.addEventListener('alpine:init', () => {
     categoryStats: [],
 
     init() {
-      this.loadSampleData();
+      this.products = sampleProducts();
+      this.products = load('products',this.products);
+      const target = linkedRow('product', this.products);
+      if (target) this.$nextTick(() => this.viewProduct(target));
+      this.$watch('products', value => save('products',value));
+      importCsv(['name','sku','category','price','stock','status'],rows => {
+        const used = new Set(this.products.map(p => p.sku.toLowerCase()));
+        let id = Math.max(Date.now(),...this.products.map(p => p.id));
+        const products = rows.map(row => {
+          const price = Number(row.price);
+          const stock = Number(row.stock);
+          if (!Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0 ||
+              !['published','pending','draft'].includes(row.status) ||
+              !['electronics','clothing','books','home'].includes(row.category) ||
+              used.has(row.sku.toLowerCase())) throw new Error('Invalid product');
+          used.add(row.sku.toLowerCase());
+          return {...row,id:++id,price,stock,created:new Date().toISOString().slice(0,10),
+            image:'./assets/images/product-placeholder.svg',description:''};
+        });
+        this.products.unshift(...products);
+        this.filterProducts();
+        this.calculateStats();
+      });
       this.filterProducts();
       this.calculateStats();
       
@@ -42,311 +68,6 @@ document.addEventListener('alpine:init', () => {
       setTimeout(() => {
         this.initCharts();
       }, 500);
-    },
-
-    loadSampleData() {
-      this.products = [
-        {
-          id: 1,
-          name: 'iPhone 14 Pro',
-          sku: 'IPHONE14-PRO-128',
-          category: 'electronics',
-          price: 999.99,
-          stock: 45,
-          status: 'published',
-          created: '2024-01-15',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Latest iPhone with advanced camera system'
-        },
-        {
-          id: 2,
-          name: 'MacBook Air M2',
-          sku: 'MBA-M2-256',
-          category: 'electronics',
-          price: 1199.99,
-          stock: 23,
-          status: 'published',
-          created: '2024-01-20',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Lightweight laptop with M2 chip'
-        },
-        {
-          id: 3,
-          name: 'Cotton T-Shirt',
-          sku: 'TSHIRT-COT-M',
-          category: 'clothing',
-          price: 24.99,
-          stock: 156,
-          status: 'published',
-          created: '2024-02-01',
-          image: './assets/images/product-placeholder.svg',
-          description: '100% organic cotton t-shirt'
-        },
-        {
-          id: 4,
-          name: 'JavaScript Guide',
-          sku: 'BOOK-JS-2024',
-          category: 'books',
-          price: 39.99,
-          stock: 8,
-          status: 'published',
-          created: '2024-02-10',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Complete JavaScript programming guide'
-        },
-        {
-          id: 5,
-          name: 'Garden Tool Set',
-          sku: 'GARDEN-TOOLS-SET',
-          category: 'home',
-          price: 89.99,
-          stock: 0,
-          status: 'published',
-          created: '2024-02-15',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Professional garden tool kit'
-        },
-        {
-          id: 6,
-          name: 'Wireless Headphones',
-          sku: 'HEADPHONES-WL-BT',
-          category: 'electronics',
-          price: 149.99,
-          stock: 67,
-          status: 'published',
-          created: '2024-02-20',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Noise-cancelling wireless headphones'
-        },
-        {
-          id: 7,
-          name: 'Denim Jeans',
-          sku: 'JEANS-DENIM-32',
-          category: 'clothing',
-          price: 79.99,
-          stock: 34,
-          status: 'draft',
-          created: '2024-02-25',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Classic fit denim jeans'
-        },
-        {
-          id: 8,
-          name: 'Python Cookbook',
-          sku: 'BOOK-PY-COOK',
-          category: 'books',
-          price: 44.99,
-          stock: 15,
-          status: 'published',
-          created: '2024-03-01',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Advanced Python programming techniques'
-        },
-        {
-          id: 9,
-          name: 'Smart Home Hub',
-          sku: 'SMARTHUB-V2',
-          category: 'electronics',
-          price: 199.99,
-          stock: 12,
-          status: 'published',
-          created: '2024-03-05',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Central hub for smart home devices'
-        },
-        {
-          id: 10,
-          name: 'Kitchen Knife Set',
-          sku: 'KITCHEN-KNIVES-PRO',
-          category: 'home',
-          price: 129.99,
-          stock: 28,
-          status: 'pending',
-          created: '2024-03-10',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Professional chef knife collection'
-        },
-        {
-          id: 11,
-          name: 'Samsung Galaxy S24',
-          sku: 'GALAXY-S24-256',
-          category: 'electronics',
-          price: 899.99,
-          stock: 67,
-          status: 'published',
-          created: '2024-03-12',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Latest Samsung flagship smartphone'
-        },
-        {
-          id: 12,
-          name: 'Yoga Mat Premium',
-          sku: 'YOGA-MAT-PREM',
-          category: 'home',
-          price: 49.99,
-          stock: 156,
-          status: 'published',
-          created: '2024-03-14',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Non-slip premium yoga mat'
-        },
-        {
-          id: 13,
-          name: 'React Handbook',
-          sku: 'BOOK-REACT-2024',
-          category: 'books',
-          price: 54.99,
-          stock: 23,
-          status: 'published',
-          created: '2024-03-16',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Complete React development guide'
-        },
-        {
-          id: 14,
-          name: 'Winter Jacket',
-          sku: 'JACKET-WINTER-L',
-          category: 'clothing',
-          price: 189.99,
-          stock: 12,
-          status: 'published',
-          created: '2024-03-18',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Waterproof winter jacket'
-        },
-        {
-          id: 15,
-          name: 'Gaming Mouse RGB',
-          sku: 'MOUSE-GAMING-RGB',
-          category: 'electronics',
-          price: 79.99,
-          stock: 89,
-          status: 'published',
-          created: '2024-03-20',
-          image: './assets/images/product-placeholder.svg',
-          description: 'High-precision gaming mouse'
-        },
-        {
-          id: 16,
-          name: 'Coffee Maker Deluxe',
-          sku: 'COFFEE-MAKER-DLX',
-          category: 'home',
-          price: 249.99,
-          stock: 34,
-          status: 'published',
-          created: '2024-03-22',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Programmable drip coffee maker'
-        },
-        {
-          id: 17,
-          name: 'Node.js Complete Guide',
-          sku: 'BOOK-NODEJS-COMP',
-          category: 'books',
-          price: 59.99,
-          stock: 18,
-          status: 'published',
-          created: '2024-03-24',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Master Node.js development'
-        },
-        {
-          id: 18,
-          name: 'Running Shoes',
-          sku: 'SHOES-RUN-42',
-          category: 'clothing',
-          price: 129.99,
-          stock: 0,
-          status: 'published',
-          created: '2024-03-26',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Lightweight running shoes'
-        },
-        {
-          id: 19,
-          name: 'Tablet Pro 12.9"',
-          sku: 'TABLET-PRO-129',
-          category: 'electronics',
-          price: 1099.99,
-          stock: 15,
-          status: 'published',
-          created: '2024-03-28',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Professional tablet with stylus'
-        },
-        {
-          id: 20,
-          name: 'Garden Planter Set',
-          sku: 'PLANTER-SET-3PC',
-          category: 'home',
-          price: 89.99,
-          stock: 45,
-          status: 'published',
-          created: '2024-03-30',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Set of 3 ceramic planters'
-        },
-        {
-          id: 21,
-          name: 'Docker Deep Dive',
-          sku: 'BOOK-DOCKER-DD',
-          category: 'books',
-          price: 49.99,
-          stock: 31,
-          status: 'published',
-          created: '2024-04-01',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Container technology mastery'
-        },
-        {
-          id: 22,
-          name: 'Casual Polo Shirt',
-          sku: 'POLO-CASUAL-M',
-          category: 'clothing',
-          price: 39.99,
-          stock: 78,
-          status: 'published',
-          created: '2024-04-03',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Premium cotton polo shirt'
-        },
-        {
-          id: 23,
-          name: 'Mechanical Keyboard',
-          sku: 'KEYBOARD-MECH-TKL',
-          category: 'electronics',
-          price: 159.99,
-          stock: 24,
-          status: 'published',
-          created: '2024-04-05',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Tenkeyless mechanical keyboard'
-        },
-        {
-          id: 24,
-          name: 'Desk Organizer',
-          sku: 'DESK-ORG-BAMBOO',
-          category: 'home',
-          price: 34.99,
-          stock: 62,
-          status: 'published',
-          created: '2024-04-07',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Bamboo desk organizer'
-        },
-        {
-          id: 25,
-          name: 'AI & Machine Learning',
-          sku: 'BOOK-AI-ML-2024',
-          category: 'books',
-          price: 79.99,
-          stock: 14,
-          status: 'published',
-          created: '2024-04-09',
-          image: './assets/images/product-placeholder.svg',
-          description: 'Introduction to AI and ML'
-        }
-      ];
     },
 
     calculateStats() {
@@ -366,7 +87,15 @@ document.addEventListener('alpine:init', () => {
         count,
         percentage: Math.round((count / this.products.length) * 100),
         color: this.getCategoryColor(name)
-          }));
+      }));
+      const chart = charts.category;
+      if (chart) {
+        const stats = this.categoryStats;
+        chart.data.labels = stats.map(stat => stat.name);
+        chart.data.datasets[0].data = stats.map(stat => stat.count);
+        chart.data.datasets[0].backgroundColor = stats.map(stat => stat.color);
+        chart.update();
+      }
     },
 
     getCategoryColor(category) {
@@ -477,24 +206,27 @@ document.addEventListener('alpine:init', () => {
     },
 
     editProduct(product) {
-      console.log('Edit product:', product);
-      this.showNotification('Edit functionality would open here', 'info');
+      const form = Alpine.$data(document.querySelector('[x-data="productForm"]'));
+      form.form = {...product};
+      const modal = document.getElementById('productModal');
+      modal.querySelector('.modal-title').textContent = t('Edit product','Editar producto','تعديل المنتج');
+      Modal.getOrCreateInstance(modal).show();
     },
 
     viewProduct(product) {
-      console.log('View product:', product);
-      this.showNotification('Product details would open here', 'info');
+      details(product.name,[product.sku,product.category,product.status,'$'+product.price+' × '+product.stock,product.description]);
     },
 
     duplicateProduct(product) {
       const newProduct = {
         ...product,
-        id: Math.max(...this.products.map(p => p.id)) + 1,
+        id: Math.max(Date.now(),...this.products.map(p => p.id)) + 1,
         name: product.name + ' (Copy)',
         sku: product.sku + '-COPY',
         status: 'draft',
         created: new Date().toISOString().split('T')[0]
       };
+      while (this.products.some(item => item.sku === newProduct.sku)) newProduct.sku += '-COPY';
       this.products.unshift(newProduct);
       this.filterProducts();
       this.calculateStats();
@@ -511,21 +243,10 @@ document.addEventListener('alpine:init', () => {
     },
 
     exportProducts() {
-      const csvContent = "data:text/csv;charset=utf-8," + 
-        "Name,SKU,Category,Price,Stock,Status,Created\n" +
-        this.filteredProducts.map(p => 
-          `"${p.name}","${p.sku}","${p.category}","${p.price}","${p.stock}","${p.status}","${p.created}"`
-        ).join("\n");
-
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute("download", "products.csv");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      
-      this.showNotification('Products exported successfully!', 'success');
+      download('products.csv',csv([
+        ['Name','SKU','Category','Price','Stock','Status','Created'],
+        ...this.filteredProducts.map(p => [p.name,p.sku,p.category,p.price,p.stock,p.status,p.created])
+      ]),'text/csv');
     },
 
     showNotification(message, type = 'info') {
@@ -726,39 +447,46 @@ document.addEventListener('alpine:init', () => {
       status: 'draft'
     },
 
-    saveProduct() {
-      // Validation
-      if (!this.form.name || !this.form.sku || !this.form.category || 
-          !this.form.price || !this.form.stock || !this.form.status) {
-        alert('Please fill in all required fields');
-        return;
-      }
+    init() {
+      const modal = document.getElementById('productModal');
+      const heading = modal.querySelector('.modal-title');
+      const title = heading.textContent;
+      const defaults = {...this.form};
+      modal.addEventListener('hidden.bs.modal', () => {
+        heading.textContent = title;
+        this.form = {...defaults};
+        modal.querySelector('input[type=file]').value = '';
+      });
+    },
 
-      console.log('Saving product:', this.form);
-      
-      // In a real app, this would make an API call
-      // For now, just show success message
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          title: 'Product Saved!',
-          text: 'The product has been saved successfully',
-          icon: 'success',
-          confirmButtonText: 'OK'
-        });
-      } else {
-        alert('Product saved successfully!');
+    async saveProduct() {
+      const table = Alpine.$data(document.querySelector('[x-data="productTable"]'));
+      const modal = document.getElementById('productModal');
+      const file = modal.querySelector('input[type=file]').files[0];
+      const data = {...this.form,name:this.form.name.trim(),sku:this.form.sku.trim(),
+        price:Number(this.form.price),stock:Number(this.form.stock)};
+      if (!data.name || !data.sku || table.products.some(p => p.id!==data.id && p.sku.toLowerCase()===data.sku.toLowerCase())) {
+        return Swal.fire({text:t('Enter a name and a unique SKU','Introduce un nombre y un SKU único','أدخل الاسم ورمزًا فريدًا')});
       }
-
-      // Reset form
-      this.form = {
-        name: '',
-        sku: '',
-        category: '',
-        price: '',
-        stock: '',
-        description: '',
-        status: 'draft'
-      };
+      if (file) {
+        try {
+          const image = await window.createImageBitmap(file,{resizeWidth:180,resizeHeight:180});
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 180;
+          canvas.getContext('2d').drawImage(image,0,0);
+          data.image = canvas.toDataURL('image/jpeg');
+          image.close();
+        } catch { return Swal.fire({text:t('Invalid image','Imagen inválida','صورة غير صالحة')}); }
+      }
+      if (data.id) Object.assign(table.products.find(p => p.id===data.id),data);
+      else table.products.unshift({
+        id:Math.max(Date.now(),...table.products.map(p => p.id))+1,
+        image:'./assets/images/product-placeholder.svg',created:new Date().toISOString().slice(0,10),...data
+      });
+      table.searchQuery = table.categoryFilter = table.stockFilter = '';
+      table.filterProducts();
+      table.calculateStats();
+      Modal.getInstance(modal)?.hide();
     }
   }));
 

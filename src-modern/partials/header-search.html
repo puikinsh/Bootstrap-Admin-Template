@@ -1,0 +1,33 @@
+<div class="search-container flex-grow-1 mx-4" x-data="searchComponent" @click.outside="closeSearch()">
+    <div class="position-relative">
+        <input type="search"
+               class="form-control"
+               placeholder="Search... (Ctrl+K)"
+               x-model="query"
+               @input="search()"
+               data-search-input
+               @keydown.escape="query = ''; closeSearch()"
+               @keydown.enter.prevent="choose()"
+               aria-label="Search">
+        <i class="bi bi-search position-absolute top-50 end-0 translate-middle-y me-3"></i>
+
+        <!-- Search Results Dropdown -->
+        <div x-cloak x-show="showMenu" style="max-height: 65vh; overflow-y: auto"
+             x-transition:enter="transition ease-out duration-100"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             class="position-absolute top-100 start-0 w-100 bg-body border rounded-2 shadow-lg mt-1 z-3">
+            <button type="button" class="btn btn-link text-start w-100 px-3 py-2 border-bottom"
+                    @click="openRecords()" x-text="recordsLabel"></button>
+            <template x-for="result in results" :key="result.url + result.title">
+                <a :href="result.url" class="d-block px-3 py-2 text-decoration-none text-body border-bottom">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-file-text me-2 text-muted"></i>
+                        <span class="text-break" x-text="result.title"></span>
+                        <small class="ms-auto text-muted" x-text="result.type"></small>
+                    </div>
+                </a>
+            </template>
+        </div>
+    </div>
+</div>

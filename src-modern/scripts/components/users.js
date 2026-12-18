@@ -1,3 +1,6 @@
+import { linkedRow } from '../utils/dashboard-records.js';
+import sampleUsers from '../data/users.js';
+import { csv, details, download, importCsv, load, save } from '../utils/actions.js';
 import Alpine from 'alpinejs';
 import { Modal } from 'bootstrap';
 import { createChart, sparklineOptions } from '../utils/charts.js';
@@ -23,7 +26,24 @@ document.addEventListener('alpine:init', () => {
     isLoading: false,
 
     init() {
-      this.loadSampleData();
+      this.users = sampleUsers();
+      this.users = load('users',this.users);
+      const target = linkedRow('user', this.users);
+      if (target) this.$nextTick(() => this.viewUser(target));
+      this.$watch('users', value => save('users',value));
+      importCsv(['name','email','role','status'],rows => {
+        const used = new Set(this.users.map(user => user.email.toLowerCase()));
+        rows.forEach(row => {
+          if (!/^\S+@\S+\.\S+$/.test(row.email) || used.has(row.email.toLowerCase()) ||
+              !['admin','user','moderator'].includes(row.role) ||
+              !['active','inactive','pending'].includes(row.status)) throw new Error('Invalid user');
+          used.add(row.email.toLowerCase());
+        });
+        rows.forEach(row => {
+          const [firstName,...rest] = row.name.split(' ');
+          this.createUser({...row,firstName,lastName:rest.join(' '),phone:''});
+        });
+      });
       this.filterUsers();
       this.$nextTick(() => {
         this.initCharts();
@@ -58,107 +78,6 @@ document.addEventListener('alpine:init', () => {
           chart.update();
         });
       });
-    },
-
-    loadSampleData() {
-        this.users = [
-        {
-            id: 1,
-            name: 'John Doe',
-            email: 'john@example.com',
-            role: 'admin',
-            status: 'active',
-            lastActive: '2 minutes ago',
-            joinDate: '2023-01-15',
-            avatar: './assets/images/avatar-placeholder.svg',
-            phone: '+1 (555) 123-4567',
-            department: 'Engineering'
-        },
-        {
-            id: 2,
-            name: 'Jane Smith',
-            email: 'jane@example.com',
-            role: 'user',
-            status: 'active',
-            lastActive: '1 hour ago',
-            joinDate: '2023-02-20',
-            avatar: './assets/images/avatar-placeholder.svg',
-            phone: '+1 (555) 987-6543',
-            department: 'Marketing'
-        },
-        {
-            id: 3,
-            name: 'Mike Johnson',
-            email: 'mike@example.com',
-            role: 'moderator',
-            status: 'pending',
-            lastActive: '1 day ago',
-            joinDate: '2023-03-10',
-            avatar: './assets/images/avatar-placeholder.svg',
-            phone: '+1 (555) 456-7890',
-            department: 'Support'
-        },
-        {
-            id: 4,
-            name: 'Sarah Wilson',
-            email: 'sarah@example.com',
-            role: 'user',
-            status: 'active',
-            lastActive: '5 minutes ago',
-            joinDate: '2023-04-05',
-            avatar: './assets/images/avatar-placeholder.svg',
-            phone: '+1 (555) 321-0987',
-            department: 'Sales'
-        },
-        {
-            id: 5,
-            name: 'Bob Brown',
-            email: 'bob@example.com',
-            role: 'user',
-            status: 'inactive',
-            lastActive: '1 week ago',
-            joinDate: '2023-01-30',
-            avatar: './assets/images/avatar-placeholder.svg',
-            phone: '+1 (555) 654-3210',
-            department: 'HR'
-        },
-        {
-            id: 6,
-            name: 'Alice Davis',
-            email: 'alice@example.com',
-            role: 'admin',
-            status: 'active',
-            lastActive: '30 minutes ago',
-            joinDate: '2022-12-01',
-            avatar: './assets/images/avatar-placeholder.svg',
-            phone: '+1 (555) 789-0123',
-            department: 'Engineering'
-        },
-        {
-            id: 7,
-            name: 'Tom Miller',
-            email: 'tom@example.com',
-            role: 'user',
-            status: 'active',
-            lastActive: '3 hours ago',
-            joinDate: '2023-05-15',
-            avatar: './assets/images/avatar-placeholder.svg',
-            phone: '+1 (555) 147-2580',
-            department: 'Design'
-        },
-        {
-            id: 8,
-            name: 'Lisa Garcia',
-            email: 'lisa@example.com',
-            role: 'moderator',
-            status: 'active',
-            lastActive: '1 hour ago',
-            joinDate: '2023-03-25',
-            avatar: './assets/images/avatar-placeholder.svg',
-            phone: '+1 (555) 369-1470',
-            department: 'Support'
-        }
-        ];
     },
 
     // Filtering and Search
@@ -273,7 +192,7 @@ document.addEventListener('alpine:init', () => {
     // CRUD Operations
     createUser(userData) {
         const newUser = {
-            id: this.users.length + 1,
+            id: Math.max(Date.now(),...this.users.map(user => user.id)) + 1,
             name: `${userData.firstName} ${userData.lastName}`,
             email: userData.email,
             role: userData.role,
@@ -300,13 +219,12 @@ document.addEventListener('alpine:init', () => {
             userForm.form.status = user.status;
             userForm.form.phone = user.phone;
             userForm.editingUserId = user.id;
+            Modal.getOrCreateInstance(document.getElementById('userModal')).show();
         }
     },
 
     viewUser(user) {
-        // Navigate to user profile or show user details
-        console.log('Viewing user:', user);
-        // In a real app, this would navigate to user profile page
+        details(user.name,[user.email,user.phone,user.department,user.role,user.status,user.joinDate]);
     },
 
     deleteUser(user) {
@@ -363,7 +281,7 @@ document.addEventListener('alpine:init', () => {
             user.lastActive
         ]);
         
-        return [headers, ...rows].map(row => row.join(',')).join('\n');
+        return csv([headers,...rows]);
     },
 
     downloadCSV(content, filename) {
@@ -384,8 +302,8 @@ document.addEventListener('alpine:init', () => {
             return;
         }
         
-        // Simulate sending invites
-        alert(`Sent invites to ${this.selectedUsers.length} users`);
+        const emails = this.users.filter(user => this.selectedUsers.includes(user.id)).map(user => user.email);
+        download('invitations.txt',emails.join('\n'));
         this.selectedUsers = [];
     },
 
@@ -648,6 +566,7 @@ document.addEventListener('alpine:init', () => {
     
     init() {
       this.resetForm();
+      document.getElementById('userModal').addEventListener('hidden.bs.modal', () => this.resetForm());
     },
     
     resetForm() {

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { fileURLToPath, URL } from 'node:url';
@@ -5,7 +6,34 @@ import { fileURLToPath, URL } from 'node:url';
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
-  plugins: [],
+  plugins: [
+    {
+      name: 'header-search',
+      transformIndexHtml(html) {
+        if (!html.includes('<!-- header-search -->')) return html;
+        const partial = readFileSync(resolve(__dirname, 'src-modern/partials/header-search.html'), 'utf8');
+        return html.replace('<!-- header-search -->', partial);
+      },
+    },
+    // Inject in development and production, preserving relative paths for subdirectory previews.
+    {
+      name: 'dashboard-preferences',
+      transformIndexHtml(html) {
+        return html
+          .replace(/<meta charset=[^>]+>/i, '$&\n    <script src="./native-ui/prefs.js"></script>')
+          .replace(
+            '</head>',
+            [
+              '<link rel="stylesheet" href="./native-ui/base.css">',
+              '<link rel="stylesheet" href="./native-ui/template.css">',
+              '<script defer src="./native-ui/labels.js"></script>',
+              '<script defer src="./native-ui/page.js"></script>',
+              '</head>',
+            ].join('\n    ')
+          );
+      },
+    },
+  ],
   root: 'src-modern',
   publicDir: '../public-assets',
   base: './',
@@ -52,15 +80,18 @@ export default defineConfig({
         'reset-password': resolve(__dirname, 'src-modern/reset-password.html'),
         'two-factor': resolve(__dirname, 'src-modern/two-factor.html'),
         'lock-screen': resolve(__dirname, 'src-modern/lock-screen.html'),
-        '404': resolve(__dirname, 'src-modern/404.html'),
-        '500': resolve(__dirname, 'src-modern/500.html'),
+        404: resolve(__dirname, 'src-modern/404.html'),
+        500: resolve(__dirname, 'src-modern/500.html'),
         maintenance: resolve(__dirname, 'src-modern/maintenance.html'),
       },
 
       output: {
         // Manual chunk splitting for better caching
         manualChunks(id) {
-          if (id.includes('node_modules/bootstrap/') || id.includes('node_modules/@popperjs/core/')) {
+          if (
+            id.includes('node_modules/bootstrap/') ||
+            id.includes('node_modules/@popperjs/core/')
+          ) {
             return 'vendor-bootstrap';
           }
           // Chart.js core + the treemap controller. chartjs-plugin-zoom (and
@@ -103,7 +134,13 @@ export default defineConfig({
     preprocessorOptions: {
       scss: {
         api: 'modern-compiler',
-        silenceDeprecations: ['legacy-js-api', 'import', 'global-builtin', 'color-functions', 'if-function'],
+        silenceDeprecations: [
+          'legacy-js-api',
+          'import',
+          'global-builtin',
+          'color-functions',
+          'if-function',
+        ],
       },
     },
   },
@@ -118,7 +155,14 @@ export default defineConfig({
 
   // Optimize dependencies
   optimizeDeps: {
-    include: ['bootstrap', 'alpinejs', 'chart.js', 'chartjs-chart-treemap', 'chartjs-plugin-zoom', 'sweetalert2'],
+    include: [
+      'bootstrap',
+      'alpinejs',
+      'chart.js',
+      'chartjs-chart-treemap',
+      'chartjs-plugin-zoom',
+      'sweetalert2',
+    ],
   },
 
   esbuild: {

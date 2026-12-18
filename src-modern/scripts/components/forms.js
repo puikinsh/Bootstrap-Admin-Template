@@ -1,3 +1,4 @@
+import { details, t } from '../utils/actions.js';
 // ==========================================================================
 // Forms Component - Validation, upload and wizard demos
 // ==========================================================================
@@ -112,7 +113,8 @@ document.addEventListener('alpine:init', () => {
       await new Promise((resolve) => setTimeout(resolve, 1200)); // demo: stand-in for a POST
       this.isSubmitting = false;
 
-      notify('success', 'Message sent — we will be in touch shortly.');
+      await details(this.form.subject,[this.form.firstName+' '+this.form.lastName,this.form.email,this.form.message,
+        t('Preview only. No message sent.','Solo vista previa. No se envió el mensaje.','معاينة فقط، لم يتم الإرسال.')]);
       this.form = { firstName: '', lastName: '', email: '', subject: '', message: '' };
       this.errors = {};
       this.touched = {};
@@ -170,7 +172,7 @@ document.addEventListener('alpine:init', () => {
       await new Promise((resolve) => setTimeout(resolve, 1400)); // demo: stand-in for a POST
       this.isSubmitting = false;
 
-      notify('success', `Account created for ${this.form.username}.`);
+      await details(this.form.username,[this.form.email,t('Valid demo registration. No account created.','Registro de prueba válido.','بيانات تجريبية صالحة.')]);
       this.form = { username: '', email: '', password: '', confirmPassword: '', agreeTerms: false };
       this.errors = {};
       this.touched = {};
@@ -383,12 +385,13 @@ document.addEventListener('alpine:init', () => {
 
       this.markVisited(this.totalSteps);
       this.currentStep = 5; // success panel
-      notify('success', 'Registration complete.');
+      notify('success', 'Demo registration complete.');
     },
 
     saveDraft() {
       try {
-        localStorage.setItem('wizard-draft', JSON.stringify(this.formData));
+        const draft = { ...this.formData, password:'', confirmPassword:'', securityAnswer:'' };
+        localStorage.setItem('wizard-draft', JSON.stringify(draft));
         notify('info', 'Draft saved.');
       } catch {
         notify('error', 'Could not save draft — storage unavailable.');
@@ -419,7 +422,13 @@ document.addEventListener('alpine:init', () => {
       // Restore a previously saved draft, ignoring anything malformed.
       try {
         const saved = localStorage.getItem('wizard-draft');
-        if (saved) Object.assign(this.formData, JSON.parse(saved));
+        if (saved) {
+          const draft = { ...JSON.parse(saved),password:'',confirmPassword:'',securityAnswer:'' };
+          localStorage.setItem('wizard-draft',JSON.stringify(draft));
+          Object.keys(this.formData).forEach(name => {
+            if (typeof draft[name]===typeof this.formData[name]) this.formData[name]=draft[name];
+          });
+        }
       } catch {
         try {
           localStorage.removeItem('wizard-draft');
@@ -429,4 +438,14 @@ document.addEventListener('alpine:init', () => {
       }
     },
   }));
+});
+
+
+document.querySelectorAll('main a.text-primary[href="#"]').forEach(link => {
+  link.onclick = event => {
+    event.preventDefault();
+    details(link.textContent,[t('Template demo. No registration or transmission. Drafts are stored on this device until reset.',
+      'Demostración sin registro ni envío. Los borradores se guardan en este dispositivo hasta restablecer.',
+      'تجربة بدون تسجيل أو إرسال. يتم حفظ المسودات محليًا حتى إعادة التعيين.')]);
+  };
 });

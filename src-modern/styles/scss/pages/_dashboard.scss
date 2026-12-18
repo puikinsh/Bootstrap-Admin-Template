@@ -1,0 +1,17 @@
+#quick-items {
+  scroll-margin-top: 6rem;
+  .list-group {
+    max-height: 19rem;
+    overflow-y: auto;
+  }
+  .text-break {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+#newItemModal .quick-types {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+}

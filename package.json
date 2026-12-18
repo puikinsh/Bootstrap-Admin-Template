@@ -1,7 +1,7 @@
 {
   "name": "metis-admin-dashboard",
   "description": "Metis — free Bootstrap 5.3 admin dashboard template. 30 pages including auth and error pages, Alpine.js, Chart.js, dark mode, self-hosted fonts and icons. Vite 8, ES modules, no jQuery, zero third-party runtime requests.",
-  "version": "3.7.2",
+  "version": "3.8.0",
   "type": "module",
   "main": "dist-modern/index.html",
   "homepage": "https://github.com/puikinsh/Bootstrap-Admin-Template",
@@ -35,6 +35,7 @@
     "error-pages"
   ],
   "files": [
+    "DASHBOARD.md",
     "dist-modern/**/*",
     "src-modern/**/*",
     "public-assets/**/*",
@@ -54,6 +55,7 @@
     "access": "public"
   },
   "scripts": {
+    "test:tools": "npm --prefix browser-tests test",
     "dev": "vite",
     "dev:host": "vite --host",
     "build": "vite build",
@@ -77,27 +79,27 @@
     "prepublishOnly": "npm run lint && npm run build"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.2",
     "@popperjs/core": "^2.11.8",
-    "alpinejs": "^3.17.5",
+    "alpinejs": "^3.17.6",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2",
-    "chart.js": "^4.6.1",
+    "chart.js": "^4.6.3",
     "chartjs-chart-treemap": "^4.2.2",
     "chartjs-plugin-zoom": "^2.2.0",
     "prismjs": "^1.30.0",
-    "sweetalert2": "^11.26.25"
+    "sweetalert2": "^11.26.28"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "autoprefixer": "^10.6.2",
-    "eslint": "^10.15.0",
-    "globals": "^17.14.0",
-    "postcss": "^8.5.33",
-    "prettier": "^3.10.1",
-    "rimraf": "^6.1.4",
-    "sass": "^1.108.2",
-    "vite": "^8.3.8"
+    "autoprefixer": "^10.7.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
+    "rimraf": "^6.1.5",
+    "sass": "^1.109.0",
+    "vite": "^8.4.4"
   },
   "browserslist": [
     "> 1%",

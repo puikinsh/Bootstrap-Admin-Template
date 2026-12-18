@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-modern
+browser-tests
 package-lock.json
 .git
 *.min.js

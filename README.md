@@ -2,7 +2,6 @@
 
 > A completely modernized, powerful, and free Bootstrap 5 admin dashboard template built with cutting-edge web technologies.
 
-**🎉 Version 3.7.0 Release** - Charts are now Chart.js (MIT): every chart rebuilt, re-themed live on light/dark switch, and the chart bundle down from 207 KB to 73 KB gzip. See the [CHANGELOG](CHANGELOG.md) for the full list.
 
 ![Metis Bootstrap Admin Dashboard](./metis-bootstrap-admin-dashboard.png)
 
@@ -12,9 +11,18 @@
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3.9-563d7c.svg)](https://getbootstrap.com)
 [![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-green.svg)](https://nodejs.org)
 
+## Try the Metis dashboard
+
+Use Quick Add to save a task, note, reminder or event. Reload the page to find it again. Open **Operations board** in Reports and select **Ask analyst** to explore the sample data.
+
+**[Metis 3.8.0](https://github.com/puikinsh/Bootstrap-Admin-Template/releases/tag/v3.8.0)** · [Try Order exceptions](https://preview.colorlib.com/theme/metis/index.html?tool=focus) · [33 components](https://metis.colorlib.com/components/) · [Page builder](https://preview.colorlib.com/theme/metis/index.html?tool=templates) · [Guides](https://metis.colorlib.com/docs/)
+
+The [dashboard guide](DASHBOARD.md) covers local setup, rearranging dashboard sections, exporting HTML and running the browser tests.
+
 ## ✨ Features
 
 ### 🎨 **Modern Design System**
+
 - **Bootstrap 5.3.9** - Latest version with all modern utilities
 - **CSS Custom Properties** - Full theme customization support
 - **Structure from borders, not shadows** - Static panels are flat; shadows are reserved for things that genuinely float (dropdowns, modals, the mobile sidebar)
@@ -25,6 +33,7 @@
 - **Modern Typography** - Inter font family for enhanced readability
 
 ### 🚀 **Advanced Technology Stack**
+
 - **Alpine.js 3.17** - Lightweight reactive framework for modern interactions
 - **ES6+ JavaScript** - Modern JavaScript with modules and async/await
 - **Vite 8.2** - Lightning-fast development and optimized production builds (rolldown-powered)
@@ -34,6 +43,7 @@
 - **Zero third-party runtime requests** - fonts, charts, syntax highlighting and images are all self-hosted, so the template works offline, behind a strict CSP, and without leaking visitor IPs to a CDN
 
 ### 📊 **Comprehensive Dashboard Pages**
+
 - **📈 Analytics Dashboard** - Charts, KPIs, and data visualization
 - **👥 User Management** - Complete CRUD operations with modern forms
 - **📦 Product Management** - E-commerce ready product listings
@@ -47,6 +57,7 @@
 - **❓ Help & Support** - FAQ, documentation, and support tickets
 
 ### 🔐 **Auth & Error Pages**
+
 - **Sign in / Create account** - Inline validation, password reveal, live strength meter
 - **Forgot / Reset password** - Confirmation states that don't leak whether an account exists
 - **Two-step verification** - Six-box code entry with focus advance, paste-a-whole-code and a resend cooldown
@@ -54,6 +65,7 @@
 - **404 / 500 / Maintenance** - Typographic, no stock illustration, with real routes out
 
 ### 🛠️ **Developer Experience**
+
 - **Hot Module Replacement** - Instant development feedback
 - **TypeScript Ready** - Full TypeScript support (optional)
 - **Component Architecture** - Modular, reusable JavaScript components
@@ -134,6 +146,7 @@ Take your project to the next level with premium dashboards from [DashboardPack]
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - **Node.js 20.19+** (recommend using [nvm](https://github.com/nvm-sh/nvm))
 - **npm** or **yarn** package manager
 
@@ -229,12 +242,12 @@ Edit `src-modern/styles/scss/abstracts/_variables.scss`:
 // Brand colors — the accent is an interaction signal, not decoration.
 // It marks primary actions, the active nav item and focus rings; it does not
 // tint icon tiles, headings or backgrounds.
-$primary: #2563eb;    // Your brand primary color
-$secondary: #52525b;  // Zinc 600
-$success: #16a34a;    // Success state color
+$primary: #2563eb; // Your brand primary color
+$secondary: #52525b; // Zinc 600
+$success: #16a34a; // Success state color
 
 // Typography
-$font-family-sans-serif: "Inter", system-ui, sans-serif;
+$font-family-sans-serif: 'Inter', system-ui, sans-serif;
 $font-size-base: 0.875rem;
 
 // Spacing & layout
@@ -243,7 +256,9 @@ $border-radius: 0.5rem;
 // Shadows are reserved for surfaces that genuinely float — dropdowns, modals,
 // the mobile sidebar. Static cards get a 1px border instead; shadowing them all
 // makes the whole page appear to hover and the shadow stops meaning anything.
-$box-shadow: 0 1px 3px rgba(9, 9, 11, 0.06), 0 1px 2px rgba(9, 9, 11, 0.04);
+$box-shadow:
+  0 1px 3px rgba(9, 9, 11, 0.06),
+  0 1px 2px rgba(9, 9, 11, 0.04);
 ```
 
 Changing `$primary` does not repaint the charts — chart colors are validated for
@@ -268,7 +283,7 @@ document.addEventListener('alpine:init', () => {
     // Component state and methods
     init() {
       console.log('Example component initialized');
-    }
+    },
   }));
 });
 ```
@@ -288,7 +303,7 @@ See the [CHANGELOG](CHANGELOG.md#370---2026-10-01) for the full chart-by-chart l
 
 ### Modernization Pass (August 2026)
 
-- ✅ **Zero third-party runtime requests** - The chart library's CDN tag (unpinned, unhashed, and loading a *second* copy of the library alongside the bundled one), Prism from cdnjs, Google Fonts, and `flagcdn.com` images are all gone. Fonts, charts, highlighting and images are self-hosted, so the template works offline, behind a strict CSP, and without disclosing visitor IPs to a CDN. The smoke test enforces this.
+- ✅ **Zero third-party runtime requests** - The chart library's CDN tag (unpinned, unhashed, and loading a _second_ copy of the library alongside the bundled one), Prism from cdnjs, Google Fonts, and `flagcdn.com` images are all gone. Fonts, charts, highlighting and images are self-hosted, so the template works offline, behind a strict CSP, and without disclosing visitor IPs to a CDN. The smoke test enforces this.
 - ✅ **All security advisories patched** - `postcss` (path traversal), `immutable` (trie overflow + hash-collision DoS), `brace-expansion` (DoS). `npm audit` reports 0, with `overrides` pinning the transitive packages so a fresh resolve can't regress.
 - ✅ **Every dependency current** - Chart library 5 → 6 (now imported per chart type, ~56 KB gzip lighter than v6's default entry), Vite 8.2, ESLint 10.8, Sass 1.102. Dropped `lucide` (a 411 KB unfinished icon provider that rendered blank SVGs) and the unused `@vitejs/plugin-legacy`.
 - ✅ **Broken pages fixed** - Six element pages were shipping a JavaScript SyntaxError that killed their copy buttons, live demos and syntax highlighting. The entire Forms page was inert (its four Alpine components were never registered). `Swal` was used as a global in 7 components without an import — 19 crash sites. All fixed and verified in a real browser.
@@ -313,8 +328,9 @@ See the [CHANGELOG](CHANGELOG.md#350---2026-08-03) for full detail, including kn
 ## 🌟 Key Improvements in v3.0
 
 ### From v2.x to v3.0
+
 - ✅ **Bootstrap 3 → Bootstrap 5** - Complete framework upgrade
-- ✅ **jQuery → Alpine.js** - Modern, lightweight reactive framework  
+- ✅ **jQuery → Alpine.js** - Modern, lightweight reactive framework
 - ✅ **LESS → SCSS** - More powerful styling with better tooling
 - ✅ **Gulp → Vite** - Lightning-fast build system with HMR
 - ✅ **ES5 → ES6+** - Modern JavaScript with modules and async/await
@@ -324,6 +340,7 @@ See the [CHANGELOG](CHANGELOG.md#350---2026-08-03) for full detail, including kn
 - ✅ **Basic → Advanced** - Professional dashboard features
 
 ### Performance Improvements
+
 - **90%+ Lighthouse Score** - Optimized for Core Web Vitals
 - **Tree Shaking** - Only load code you actually use
 - **Code Splitting** - Lazy load components for faster initial loads
@@ -333,11 +350,11 @@ See the [CHANGELOG](CHANGELOG.md#350---2026-08-03) for full detail, including kn
 ## 🛡️ Browser Support
 
 - **Chrome** 90+
-- **Firefox** 88+  
+- **Firefox** 88+
 - **Safari** 14+
 - **Edge** 90+
 
-*IE11 is not supported.*
+_IE11 is not supported._
 
 ## 📚 Documentation & Resources
 
@@ -377,12 +394,14 @@ copies or substantial portions of the Software.
 ## 🙏 Credits & Attribution
 
 ### Core Technologies
+
 - **[Bootstrap 5](https://getbootstrap.com)** - The world's most popular CSS framework
 - **[Alpine.js](https://alpinejs.dev)** - Lightweight reactive framework
 - **[Vite](https://vitejs.dev)** - Next generation frontend tooling
 - **[Bootstrap Icons](https://icons.getbootstrap.com)** - Official Bootstrap icon library
 
 ### Design Resources
+
 - **[Inter Font](https://rsms.me/inter/)** - Modern typeface designed for computer screens
 - **[Heroicons](https://heroicons.com)** - Additional beautiful hand-crafted SVG icons
 
@@ -402,4 +421,4 @@ copies or substantial portions of the Software.
 
 **⭐ Star this repository if you found it helpful!**
 
-*Built with ❤️ by the Colorlib team*
+_Built with ❤️ by the Colorlib team_

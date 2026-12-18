@@ -5,6 +5,36 @@
 // ==========================================================================
 
 import { MOBILE_BREAKPOINT_PX, RESIZE_DEBOUNCE_MS } from '../utils/constants.js';
+import { dashboardTools } from '../utils/dashboard-tools.js';
+
+function populateTools(sidebar) {
+  const menu = sidebar.querySelector('#toolsSubmenu');
+  if (!menu) return;
+  const list = menu.querySelector('ul');
+  const current = new URLSearchParams(location.search).get('tool');
+  for (const tool of dashboardTools) {
+    const item = document.createElement('li');
+    item.className = 'nav-item';
+    const link = document.createElement('a');
+    link.className = 'nav-link';
+    link.href = tool.href;
+    const icon = document.createElement('i');
+    icon.className = 'bi bi-' + tool.icon;
+    icon.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = tool.title;
+    link.append(icon, label);
+    if (tool.id === current) {
+      sidebar.querySelector('.nav-link.active')?.classList.remove('active');
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+      menu.classList.add('show');
+      menu.previousElementSibling.setAttribute('aria-expanded', 'true');
+    }
+    item.append(link);
+    list.append(item);
+  }
+}
 
 export class SidebarManager {
   constructor() {
@@ -30,6 +60,7 @@ export class SidebarManager {
       this.toggleButton.setAttribute('aria-controls', this.sidebar.id);
     }
 
+    populateTools(this.sidebar);
     this.init();
     this.bindEvents();
     this.syncAria();

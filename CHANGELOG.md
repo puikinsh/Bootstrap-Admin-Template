@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.8.0] - 2026-12-18
+
+- Add Order exceptions to the existing menu, linked to local sample records.
+- Expand the page builder to 33 components, editable project files, 24 blocks and interactive HTML downloads.
+- Connect board deadlines, reminders, inbox drafts, bulk archive, team chat, notifications and invoice previews.
+- Add the **Operations board** report with filters, CSV export and an offline analyst that links to the underlying records.
+- Use Quick Add to save a task, note, reminder or event. Reload the page to find it again.
+- Add a [dashboard builder and page templates](DASHBOARD.md) inside Metis. Reorder and hide existing sections, save layouts locally and export reusable HTML.
+- Add dark mode, Spanish and Arabic display preferences, responsive table actions and browser regression coverage.
+- Refresh dependencies and document the static and source editions separately.
+
 ## [3.7.2] - 2026-11-16
 
 3.7.1 was tagged by mistake before these changes were merged; use 3.7.2.
@@ -67,9 +78,9 @@ The template read as generated, and the tokens were the reason. Direction is now
 - **Palette.** Primary `#6366f1` (Tailwind indigo-500, the single most over-used AI-dashboard colour) → `#2563eb`. Slate → Zinc for the neutral ramp: Slate's blue cast read as "tinted grey" next to a blue accent. Semantic colours moved to consistent 600-steps.
 - **Cards are flat.** A 1px border defines the panel; the drop shadow and the `translateY(-2px)` hover lift are gone. On a dashboard where almost everything is a card, shadowing them all makes the page appear to hover off its background and the shadow stops meaning "this floats".
 - **Stat cards.** The four pastel `bg-*-subtle` icon tiles in four different hues were the strongest single "generated template" tell; they are now one recessive neutral surface. Labels became small/uppercase/tracked, values gained tabular figures so digits stay column-aligned while animating.
-- **Sidebar active state.** Was a lavender `primary-bg-subtle` pill *plus* coloured label *plus* coloured icon *plus* an accent bar — four signals for one bit of information, and a large block of decorative accent in the highest-traffic part of the UI. Now a neutral fill with full-strength ink and a 2px accent rail.
+- **Sidebar active state.** Was a lavender `primary-bg-subtle` pill _plus_ coloured label _plus_ coloured icon _plus_ an accent bar — four signals for one bit of information, and a large block of decorative accent in the highest-traffic part of the UI. Now a neutral fill with full-strength ink and a 2px accent rail.
 - **Radii halved** (12–24px → 6–12px), **shadows tightened**, **header 64px → 56px**, **base font size 0.9rem → 0.875rem**, **transitions 300ms → 150ms**.
-- **Dark mode is selected, not flipped.** Panels now sit *above* the app ground. Cards were `rgba(30,41,59,0.7)`, so every card blended with whatever sat behind it and no two matched; they are opaque now. The header navbar dropped its 95%-alpha blur, which had been tinting the chrome with whatever scrolled under it.
+- **Dark mode is selected, not flipped.** Panels now sit _above_ the app ground. Cards were `rgba(30,41,59,0.7)`, so every card blended with whatever sat behind it and no two matched; they are opaque now. The header navbar dropped its 95%-alpha blur, which had been tinting the chrome with whatever scrolled under it.
 - **Brand mark.** The indigo→violet gradient rounded square is now a flat mark in the accent. Favicons and PWA icons regenerated to match.
 - **Recent Activity now fills its row.** The feed held three entries beside a 428px chart and left a 140px gap under it. It carries eight entries now, and the card uses a new `.card-fill-row` utility (`height: 0; min-height: 100%`) so it takes its height from the chart beside it rather than from its own content — the two columns stay level whatever the chart height becomes, and the feed scrolls past the fold with a masked bottom edge. Below `lg` the constraint lifts and every row is visible.
 
@@ -83,7 +94,7 @@ The template read as generated, and the tokens were the reason. Direction is now
 
 ### 🐛 Fixed
 
-- **The password strength meter was frozen at zero.** `{...passwordField()}` copied the *value* of the `strength` getter rather than the getter, evaluating it once before `form` existed. Mixins are now merged with `Object.getOwnPropertyDescriptors`. Found by the new interaction test.
+- **The password strength meter was frozen at zero.** `{...passwordField()}` copied the _value_ of the `strength` getter rather than the getter, evaluating it once before `form` existed. Mixins are now merged with `Object.getOwnPropertyDescriptors`. Found by the new interaction test.
 - **Two-factor focus never advanced between code boxes.** `x-ref` is a static attribute and cannot be bound per-iteration, so the `x-for` loop could not hand out refs. Six explicit inputs now. Also found by the interaction test.
 - **`x-cloak` had no CSS rule anywhere in the project**, so the attribute did nothing and elements behind `x-show`/`x-if` rendered for a frame before Alpine removed them.
 - **Form inputs rendered darker than the cards they sat in.** Bootstrap defaults `$input-bg` to `--bs-body-bg`, which is the recessed app grey, so every field inside a white card read as disabled.
@@ -104,7 +115,7 @@ The template read as generated, and the tokens were the reason. Direction is now
 
 ### 📊 Bundle size
 
-- The chart chunk grew from **196 kB to 208 kB gzip (+12 kB)** on the same modular import list. ApexCharts 7's core is larger than 6's despite the smaller *default* bundle its release notes advertise — that 13.6% reduction is measured against v6's barrel entry, which this template never used. Accepted to stay on the maintained major.
+- The chart chunk grew from **196 kB to 208 kB gzip (+12 kB)** on the same modular import list. ApexCharts 7's core is larger than 6's despite the smaller _default_ bundle its release notes advertise — that 13.6% reduction is measured against v6's barrel entry, which this template never used. Accepted to stay on the maintained major.
 - The nine standalone pages share a single entry that carries neither ApexCharts nor the admin-shell managers.
 
 ## [3.5.0] - 2026-08-03
@@ -130,7 +141,7 @@ These were all pre-existing and found by the new tooling, not introduced by this
 - **The entire Forms page was non-functional.** `forms.html` declares `x-data="contactForm()"`, `registrationForm()`, `fileUploadForm()` and `enhancedFormWizard()` — none of which were ever registered. `components/forms.js` instead exported a single `formsComponent` that no markup referenced, so every expression on the page threw (`formData is not defined`, `getFieldClass is not defined`, …). All four components are now implemented against the markup's actual contract: inline validation, a live password-strength meter, drag-and-drop upload with progress, and a gated 4-step wizard with draft save/restore.
 - **`Swal` was used as a global in 7 components without being imported** (`files`, `messages`, `orders`, `products`, `reports`, `settings`, `calendar`) — 19 call sites that would throw the moment a user hit a confirm or delete dialog. All now import `sweetalert2`.
 - **`bootstrap` was used as a global in 2 places** that the bundled build never defines — `elements.js` (`new bootstrap.Tooltip`) and `users.js` (`bootstrap.Modal.getInstance`). The former only appeared to work because it sat inside a `DOMContentLoaded` handler that never fired.
-- **Component `DOMContentLoaded` handlers never ran.** `main.js` reaches page components through a dynamic `import()` that usually resolves *after* `DOMContentLoaded` has already fired, so any listener registered at module scope was dead on arrival. `elements.js` now uses a `readyState` guard, matching the pattern `main.js` already used.
+- **Component `DOMContentLoaded` handlers never ran.** `main.js` reaches page components through a dynamic `import()` that usually resolves _after_ `DOMContentLoaded` has already fired, so any listener registered at module scope was dead on arrival. `elements.js` now uses a `readyState` guard, matching the pattern `main.js` already used.
 - **Calendar day view threw `date.toDateString is not a function`.** `isToday()` is called with a `Date` from the grid builders but with a `YYYY-MM-DD` string from the day view; it now normalizes its input.
 - **`users.html` had no `</head>`** — the head ran straight into `<body>`.
 - **`index.html` had an unbalanced `</div>`** — it was missing the `<div class="admin-app">` wrapper that the other 20 pages have. The stray closing tag made the document unparseable by strict HTML tooling.
@@ -139,7 +150,7 @@ These were all pre-existing and found by the new tooling, not introduced by this
 ### ⚡ Performance
 
 - **ApexCharts now uses v6's modular entry points.** `utils/apex.js` imports `apexcharts/core` plus only the six chart-type modules this template renders (area, bar, donut, radar, radialBar, treemap) and two features (toolbar, exports), instead of the barrel that pulls in boxplot, candlestick, violin, sunburst, heatmap, drilldown, storyboard, annotations and the canvas renderer. That trims the chart chunk from **229 kB to 172.8 kB gzip (−56 kB)** versus taking v6's default entry.
-- **Chart-library bytes on the 5 formerly-CDN pages dropped from ~392 kB to 172.8 kB gzip (−56%)** — those pages previously loaded 153.5 kB of bundled ApexCharts 5 *plus* a 238.6 kB jsDelivr download of ApexCharts 6.
+- **Chart-library bytes on the 5 formerly-CDN pages dropped from ~392 kB to 172.8 kB gzip (−56%)** — those pages previously loaded 153.5 kB of bundled ApexCharts 5 _plus_ a 238.6 kB jsDelivr download of ApexCharts 6.
 - **Dropped the `lucide` dependency (411 kB raw / 96 kB gzip chunk).** Its icon manager was never finished — `create()` returned an SVG containing an empty `<path>`, so the provider switcher in the icon demo rendered blank icons. Bootstrap Icons is the template's icon system; `icon-manager.js` is now a single, working provider.
 - **Removed the unused `@vitejs/plugin-legacy` devDependency** — `vite.config.js` has always had `plugins: []`.
 - Note: the dashboard page's JS grew from 226.4 kB to 244.4 kB gzip. ApexCharts 6 is genuinely larger than 5 even after modular trimming; the modular imports and the removed double-load are what keep that from being far worse.
@@ -155,20 +166,20 @@ These were all pre-existing and found by the new tooling, not introduced by this
 
 ### ⬆️ Dependency updates
 
-| Package | From | To |
-| --- | --- | --- |
-| apexcharts | 5.14.0 | 6.7.0 |
-| vite | 8.0.16 | 8.2.0 |
-| eslint | 10.4.1 | 10.8.0 |
-| sass | 1.100.0 | 1.102.0 |
-| postcss | 8.5.15 | 8.5.25 |
-| prettier | 3.8.3 | 3.9.6 |
-| autoprefixer | 10.5.0 | 10.5.4 |
-| globals | 17.6.0 | 17.9.0 |
-| prismjs | (CDN 1.29.0) | 1.30.0 |
-| @fontsource-variable/inter | — | 5.3.0 |
-| lucide | 1.17.0 | *removed* |
-| @vitejs/plugin-legacy | 8.0.2 | *removed* |
+| Package                    | From         | To        |
+| -------------------------- | ------------ | --------- |
+| apexcharts                 | 5.14.0       | 6.7.0     |
+| vite                       | 8.0.16       | 8.2.0     |
+| eslint                     | 10.4.1       | 10.8.0    |
+| sass                       | 1.100.0      | 1.102.0   |
+| postcss                    | 8.5.15       | 8.5.25    |
+| prettier                   | 3.8.3        | 3.9.6     |
+| autoprefixer               | 10.5.0       | 10.5.4    |
+| globals                    | 17.6.0       | 17.9.0    |
+| prismjs                    | (CDN 1.29.0) | 1.30.0    |
+| @fontsource-variable/inter | —            | 5.3.0     |
+| lucide                     | 1.17.0       | _removed_ |
+| @vitejs/plugin-legacy      | 8.0.2        | _removed_ |
 
 ### ⚠️ Known follow-ups
 
@@ -209,7 +220,7 @@ A wide-ranging release focused on three things: making the template feel right o
 - **Revenue Overview & User Growth charts overflowed their cards on initial load** — `initRevenueChart` / `initUserGrowthChart` didn't set `width: '100%'`, so ApexCharts measured the container width once at render time and could end up wider than the final laid-out card (when fonts loaded after render, the scrollbar took width that wasn't anticipated). Added `width: '100%'` to all 17+ chart configs across `dashboard.js`, `products.js`, `analytics.js`, `reports.js`, `orders.js`, `users.js`, and a `ResizeObserver` (with `requestAnimationFrame` debouncing) on every cartesian chart that re-fits via `updateOptions` whenever the container resizes — handles fonts loading late, sidebar toggle, window resize.
 - **Mobile horizontal scroll on Orders / Users / Products / Reports / Settings / Help / Forms / Calendar / etc.** — the page header pattern `<div class="d-flex justify-content-between align-items-center">` doesn't wrap, so on a 375px viewport the title block plus 3 action buttons (`Import` / `Export` / `Add User`) overflowed the container. Added `flex-wrap: wrap` on the header at `< 768px` and `flex-wrap: wrap` on its inner button group, and `overflow-x: clip` + `min-width: 0` on `.admin-main` as a safety net for any other wide descendant. Tables already use `.table-responsive`.
 - **Mobile navbar items wrapping to a second row** — `.navbar > .container-fluid` was using Bootstrap's default `flex-wrap: wrap`, which dropped the right-icon group below the brand/hamburger when their combined width exceeded the viewport. Added `flex-wrap: nowrap` at `<992px`, `margin-left: auto` + `flex-shrink: 0` on `.navbar-nav`, and at `<576px` hide the brand text and shrink button padding so the logo + hamburger + 3 right-side icons all fit on one line.
-- **All `.form-check-input` rendered as toggle pills, not just `.form-switch`** — `_toggle-switches.scss` was targeting bare `.form-check-input` with `!important` width/height/border-radius/`::before` thumb, hitting *every* checkbox AND radio in the project. Plain checkboxes lost their checkmark, plain radios lost their dot — they all became 3rem pill toggles. Scoped every rule to `.form-switch .form-check-input` (and the dark-theme equivalent) so plain inputs fall back to Bootstrap defaults. Added `background-image: none !important` so Bootstrap's built-in switch SVG thumb doesn't double up with the custom `::before`.
+- **All `.form-check-input` rendered as toggle pills, not just `.form-switch`** — `_toggle-switches.scss` was targeting bare `.form-check-input` with `!important` width/height/border-radius/`::before` thumb, hitting _every_ checkbox AND radio in the project. Plain checkboxes lost their checkmark, plain radios lost their dot — they all became 3rem pill toggles. Scoped every rule to `.form-switch .form-check-input` (and the dark-theme equivalent) so plain inputs fall back to Bootstrap defaults. Added `background-image: none !important` so Bootstrap's built-in switch SVG thumb doesn't double up with the custom `::before`.
 - **`form-select` indicator padding wasted ~42px on a 16px arrow** — Bootstrap's default formula `$form-select-padding-x * 3` produced a comically wide right padding that clipped the selected option text on narrow selects (`col-md-3` State picker, `style="width: 150px"` filter dropdowns, every `.form-select-sm`). Added direct `padding-right` overrides per size: `.form-select` 1.875rem, `.form-select-sm` 1.625rem, `.form-select-lg` 2.25rem.
 - **`.element-preview` was forcing block children side-by-side** — used `display: flex` with default `flex-direction: row`, so two stacked alerts (each with `mb-2` for vertical spacing) ended up jammed horizontally. Switched to `flex-direction: column` with parent `gap: 0.5rem`, plus `width: 100%` on alerts so they span the preview width as Bootstrap intends.
 - **"Add New Event" modal had content flush against the border** — the modal-header used `pb-0` and modal-body used `pt-2`, collapsing vertical breathing room near the top. Removed both overrides and bumped `--bs-modal-padding` from `1rem` → `1.5rem` on `#addEventModal` so header/body/footer all get a uniform 24px inset.
@@ -293,7 +304,7 @@ A focused pass on header chrome, sidebar navigation, cards, and the Security pag
   - `.session-item` styles were nested under a non-existent `.session-management` wrapper and never applied → unscoped.
   - `.activity-item` styles were nested under a non-existent `.activity-log` wrapper → unscoped.
   - `.activity-icon` color variants used class names (`.login`, `.logout`, `.security`, `.error`) that the runtime binding never produced (binding was `activity.type` which yields `.login_success`, `.password_change`, etc.) → switched binding to `activity.severity` and aligned variants to `.success` / `.info` / `.warning` / `.danger`.
-  - Page-header buttons (`viewSecurityLog`, `emergencyLockdown`) were rendered *outside* the `x-data="securityComponent"` block → clicks silently failed. Moved `x-data` up to the `container-fluid` wrapper.
+  - Page-header buttons (`viewSecurityLog`, `emergencyLockdown`) were rendered _outside_ the `x-data="securityComponent"` block → clicks silently failed. Moved `x-data` up to the `container-fluid` wrapper.
   - Activity rows referenced `activity.title` / `activity.description`, but the Alpine data only has `message` / `details` → text wasn't rendering. Bindings corrected.
 
 ### 🧹 Markup cleanup
@@ -549,11 +560,13 @@ This release brings all dependencies to their latest versions, significantly imp
 This release brings the template to the latest standards with updated dependencies, bug fixes, and codebase cleanup.
 
 ### ✨ Added
+
 - **CLAUDE.md** - Comprehensive AI assistant configuration for better development experience
 - **Responsive Chart Handling** - Improved chart overflow protection with responsive breakpoints
 - **Window Resize Handlers** - Charts now properly resize with browser window changes
 
 ### 📦 Updated Dependencies
+
 - **Bootstrap** 5.3.7 → **5.3.8** - Latest Bootstrap framework version
 - **Alpine.js** 3.14.9 → **3.15.0** - Enhanced reactive framework
 - **ApexCharts** 4.7.0 → **5.3.5** - Major version upgrade with new features
@@ -568,11 +581,13 @@ This release brings the template to the latest standards with updated dependenci
 - **@vitejs/plugin-legacy** 7.0.0 → **7.2.1** - Better browser compatibility
 
 ### 🐛 Fixed
+
 - **Chart Overflow Issue** - Revenue Analytics chart now properly contains itself within card boundaries
 - **ApexCharts Responsive Rendering** - Charts properly resize and redraw on container changes
 - **CSS Overflow Protection** - Added proper overflow handling in chart containers
 
 ### 🧹 Removed (Cleanup)
+
 - **Legacy Configuration Files**
   - Removed `.babelrc` (obsolete with Vite)
   - Removed `.jshintrc` (replaced by ESLint)
@@ -587,6 +602,7 @@ This release brings the template to the latest standards with updated dependenci
   - Cleaned up vendor directory references
 
 ### 🔧 Changed
+
 - **Chart Container Mixin** - Enhanced with better overflow protection and responsive handling
 - **Analytics Component** - Added proper chart cleanup and resize event handlers
 - **Project Structure** - Streamlined to only modern Bootstrap 5 codebase
@@ -600,6 +616,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ### ✨ Added
 
 #### **Framework & Technology Stack**
+
 - **Bootstrap 5.3.7** - Complete upgrade from Bootstrap 3
 - **Alpine.js** - Lightweight reactive framework replacing jQuery
 - **Vite Build System** - Modern build tool with HMR and optimizations
@@ -608,6 +625,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 - **Bootstrap Icons** - 1,800+ modern SVG icons
 
 #### **New Dashboard Pages**
+
 - **📈 Analytics Dashboard** - Advanced charts and KPI tracking
 - **👥 User Management** - Complete CRUD operations with data tables
 - **📦 Product Management** - E-commerce ready product listings with filtering
@@ -621,6 +639,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 - **❓ Help & Support** - FAQ system, documentation, and support tickets
 
 #### **Design System**
+
 - **Dark/Light Mode** - Seamless theme switching with persistence
 - **CSS Custom Properties** - Full theme customization support
 - **Modern Typography** - Inter font family for enhanced readability
@@ -629,6 +648,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 - **Animation System** - Smooth transitions and micro-interactions
 
 #### **Developer Experience**
+
 - **Hot Module Replacement** - Instant development feedback
 - **Component Architecture** - Modular, reusable JavaScript components
 - **TypeScript Ready** - Full TypeScript support (optional)
@@ -637,6 +657,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 - **Linting & Formatting** - Code quality tools integration
 
 #### **Interactive Features**
+
 - **Advanced Forms** - Modern form controls with validation
 - **Data Tables** - Sortable, filterable, and searchable tables
 - **Modal Dialogs** - Enhanced user interactions
@@ -648,6 +669,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ### 🔄 Changed
 
 #### **Complete Technology Migration**
+
 - **jQuery → Alpine.js** - Modern reactive framework (95% smaller bundle)
 - **LESS → SCSS** - More powerful CSS preprocessing
 - **Gulp → Vite** - Lightning-fast build system
@@ -656,12 +678,14 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 - **Static HTML → Interactive Components** - Rich, app-like experience
 
 #### **Architecture Improvements**
+
 - **Modular JavaScript** - ES6 modules for better organization
 - **Component-Based CSS** - ITCSS methodology with BEM naming
 - **Performance Optimization** - Tree shaking, code splitting, asset optimization
 - **Browser Support** - Modern browsers only (Chrome 90+, Firefox 88+, Safari 14+, Edge 90+)
 
 #### **Design Evolution**
+
 - **Modern Color Palette** - Updated with contemporary design trends
 - **Enhanced Spacing** - Improved visual hierarchy and breathing room
 - **Professional Typography** - Better readability and information density
@@ -671,18 +695,21 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ### 📦 Technical Improvements
 
 #### **Performance**
+
 - **90%+ Lighthouse Score** - Optimized for Core Web Vitals
 - **Faster Load Times** - Modern bundling and asset optimization
 - **Smaller Bundle Size** - Tree shaking and dead code elimination
 - **Efficient Caching** - Better browser caching strategies
 
 #### **Code Quality**
+
 - **Modern JavaScript** - ES6+, async/await, destructuring
 - **Type Safety** - Optional TypeScript support
 - **Consistent Styling** - Prettier and ESLint integration
 - **Documentation** - Comprehensive code comments and guides
 
 #### **Build System**
+
 - **Development Server** - Fast HMR with Vite
 - **Production Builds** - Optimized, minified assets
 - **Asset Handling** - Automatic image optimization
@@ -691,6 +718,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ### 🗑️ Removed
 
 #### **Legacy Dependencies**
+
 - **jQuery** - Replaced with Alpine.js
 - **Bootstrap 3** - Upgraded to Bootstrap 5
 - **LESS** - Migrated to SCSS
@@ -699,12 +727,14 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 - **Grunt** - No longer needed with Vite
 
 #### **Outdated Features**
+
 - **IE11 Support** - Focus on modern browsers
 - **Legacy Browser Fallbacks** - Simplified for modern web
 - **Outdated JavaScript Patterns** - Replaced with modern alternatives
 - **Static HTML Includes** - Replaced with component architecture
 
 #### **Cleanup**
+
 - **Unused CSS** - Removed redundant styles
 - **Dead JavaScript Code** - Eliminated unused functions
 - **Legacy Assets** - Removed outdated images and icons
@@ -713,6 +743,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ### 🛠️ Migration Guide
 
 #### **For Developers**
+
 1. **Node.js 18+** required (previously no Node.js requirement)
 2. **npm install** replaces bower install
 3. **npm run dev** replaces gulp serve
@@ -720,6 +751,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 5. **Alpine.js syntax** replaces jQuery code
 
 #### **For Customization**
+
 1. **SCSS Variables** in `src-modern/styles/scss/abstracts/_variables.scss`
 2. **Component Styles** in `src-modern/styles/scss/components/`
 3. **JavaScript Components** in `src-modern/scripts/components/`
@@ -748,6 +780,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.3.2] - 2015-01-12 (Legacy)
 
 ### Added
+
 - Bootstrap 3.3.6 support
 - Many plugins updated
 - RTL language support
@@ -755,6 +788,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 - jQuery-based interactions
 
 ### Features
+
 - Basic admin dashboard
 - Form components
 - Data tables
@@ -766,6 +800,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.3.1] - 2014-11-01 (Legacy)
 
 ### Added
+
 - Bootstrap 3.3.0 support
 - Fixed jquery-timepicker stylesheet
 - Added metisMenu plugin
@@ -776,6 +811,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.2.7] - 2014-07-18 (Legacy)
 
 ### Added
+
 - Added some layouts sample
 
 ---
@@ -783,6 +819,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.2.6] - 2014-07-07 (Legacy)
 
 ### Added
+
 - Bootstrap 3.2.0 support
 
 ---
@@ -790,6 +827,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.2.5] - 2014-06-04 (Legacy)
 
 ### Added
+
 - Fixed side panel(s) code
 - Deprecated main.js
 - Added core.js & app.js
@@ -799,6 +837,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.2.4] - 2014-04-23 (Legacy)
 
 ### Added
+
 - RTL version added
 - Remove CLEditor
 - Added CKEditor
@@ -808,6 +847,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.2.3] - 2014-04-13 (Legacy)
 
 ### Added
+
 - Rewrite all code
 
 ---
@@ -815,6 +855,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.2.2] - 2014-04-10 (Legacy)
 
 ### Added
+
 - Remove `alterne.html`
 - Right panel available
 
@@ -823,6 +864,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.2.1] - 2014-04-07 (Legacy)
 
 ### Added
+
 - All dependency require bower & npm
 
 ---
@@ -830,6 +872,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.2.0] - 2014-02-28 (Legacy)
 
 ### Added
+
 - Rewrite menu, layout, etc
 
 ---
@@ -837,6 +880,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.1.4] - 2014-02-16 (Legacy)
 
 ### Added
+
 - Update bootstrap 3.1.1
 - Add screenfull.js
 - Fixed #menu
@@ -846,6 +890,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.1.3] - 2014-01-19 (Legacy)
 
 ### Added
+
 - Add suitcss's flex-embed component
 
 ---
@@ -853,6 +898,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.1.2] - 2013-11-30 (Legacy)
 
 ### Added
+
 - Create menu plugin
 - Rewrite `menu.less`
 
@@ -861,6 +907,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.1.1.2] - 2013-10-28 (Legacy)
 
 ### Added
+
 - Add bower
 
 ---
@@ -868,6 +915,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.1.1.1] - 2013-10-28 (Legacy)
 
 ### Added
+
 - Remove bootstrap, font awesome, gmaps submodule
 
 ---
@@ -875,6 +923,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.1.1] - 2013-10-23 (Legacy)
 
 ### Added
+
 - Added `bgimage.html`
 - Added `bgcolor.html` pages
 
@@ -883,6 +932,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [2.1] - 2013-10-22 (Legacy)
 
 ### Added
+
 - Various improvements
 
 ---
@@ -890,6 +940,7 @@ This is a **complete rewrite** of the Metis Admin Template with modern web techn
 ## [1.0] - 2013-02-14 (Legacy)
 
 ### Added
+
 - Initial release
 - Bootstrap 2.3.2 framework
 - Basic admin layout

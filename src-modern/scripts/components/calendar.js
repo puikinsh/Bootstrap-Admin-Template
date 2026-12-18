@@ -1,3 +1,5 @@
+import { readQuickItems } from './quick-items.js';
+import { csv, details, download, load, save } from '../utils/actions.js';
 import Alpine from 'alpinejs';
 import Swal from 'sweetalert2';
 import { Modal } from 'bootstrap';
@@ -31,12 +33,46 @@ document.addEventListener('alpine:init', () => {
 
     init() {
       this.loadSampleEvents();
+      this.loadDashboardDates();
+      load('events',[]).forEach(event => this.events.push({...event,dateObj:new Date(event.date+'T12:00:00')}));
       this.selectedDate = new Date();
       this.selectedDay = new Date().toISOString().split('T')[0];
       
       // Initialize calendar view
       this.currentDate = new Date();
       this.miniCalendarDate = new Date();
+    },
+
+    // Reference the dated quick items directly so completed tasks and removed
+    // reminders disappear from the calendar without maintaining a second copy.
+    loadDashboardDates() {
+      let items;
+      try {
+        items = readQuickItems();
+      } catch {
+        return;
+      }
+      for (const item of items) {
+        if (item.done || item.type === 'note') continue;
+        const task = item.type === 'task';
+        const date = task ? item.dueDate : item.dateTime?.slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+        const time = task ? '09:00' : item.dateTime.slice(11, 16);
+        const dateObj = new Date(date + 'T' + time);
+        if (Number.isNaN(dateObj.getTime())) continue;
+        this.events.push({
+          id: 'quick-' + item.id,
+          title: item.title,
+          description: item.description,
+          type: item.type,
+          date, time, dateObj,
+          dateStr: date,
+          timeStr: this.formatTime(time),
+          taskLink: task ? 'index.html?tool=projects&project=' +
+            encodeURIComponent(item.projectTask?.projectId || 'project-website') +
+            '&task=task-native-' + item.id : null
+        });
+      }
     },
 
     loadSampleEvents() {
@@ -445,12 +481,16 @@ document.addEventListener('alpine:init', () => {
 
     // Event Actions
     viewEvent(event) {
-      this.showNotification(`Viewing event: ${event.title}`, 'info');
+      if (event.taskLink?.startsWith('index.html?tool=projects&')) {
+        location.assign(event.taskLink);
+        return;
+      }
+      details(event.title,[event.date,event.time,event.type,event.location,event.description]);
     },
 
     addEvent() {
       // Open the add event modal
-      const modal = new Modal(document.getElementById('addEventModal'));
+      const modal = Modal.getOrCreateInstance(document.getElementById('addEventModal'));
       modal.show();
     },
 
@@ -486,11 +526,12 @@ document.addEventListener('alpine:init', () => {
 
     showMoreEvents(day) {
       this.selectDay(day);
-      this.showNotification(`Showing all events for ${day.date}`, 'info');
+      details(day.date,this.getEventsForDate(day.date).map(e=>e.time+' · '+e.title));
     },
 
     exportCalendar() {
-      this.showNotification('Calendar export would start here', 'info');
+      download('calendar.csv',csv([['Title','Type','Date','Time','Location','Description'],
+        ...this.events.map(e=>[e.title,e.type,e.date,e.time,e.location,e.description])]),'text/csv');
     },
 
     toggleSidebar() {
@@ -567,47 +608,23 @@ document.addEventListener('alpine:init', () => {
         return;
       }
 
-      // Format the event data for display
-      const formattedEvent = {
-        ...this.eventData,
-        formattedDate: new Date(this.eventData.date).toLocaleDateString('en-US', {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric'
-        }),
-        formattedTime: new Date(`2000-01-01T${this.eventData.time}`).toLocaleTimeString('en-US', {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true
-        })
-      };
-
-      console.log('Creating event:', formattedEvent);
-      
-      // Show success message with event details
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          title: 'Event Created Successfully!',
-          html: `
-            <div class="text-start">
-              <p><strong>📅 Event:</strong> ${formattedEvent.title}</p>
-              <p><strong>📋 Type:</strong> ${formattedEvent.type.charAt(0).toUpperCase() + formattedEvent.type.slice(1)}</p>
-              <p><strong>📆 Date:</strong> ${formattedEvent.formattedDate}</p>
-              <p><strong>🕐 Time:</strong> ${formattedEvent.formattedTime}</p>
-              ${formattedEvent.description ? `<p><strong>📝 Description:</strong> ${formattedEvent.description}</p>` : ''}
-              ${formattedEvent.location ? `<p><strong>📍 Location:</strong> ${formattedEvent.location}</p>` : ''}
-              <p><strong>⏱️ Duration:</strong> ${this.getDurationLabel(formattedEvent.duration)}</p>
-            </div>
-          `,
-          icon: 'success',
-          confirmButtonText: 'Awesome!',
-          confirmButtonColor: 'var(--bs-primary)'
-        });
-      } else {
-        alert(`Event "${this.eventData.title}" created successfully!`);
+      const calendar = Alpine.$data(document.querySelector('[x-data="calendarComponent"]'));
+      const events = load('events',[]);
+      const data = {...this.eventData};
+      const start = new Date(data.date+'T12:00:00');
+      for (let i=0;i<(data.recurring?12:1);i++) {
+        const dateObj = new Date(start);
+        if (data.recurrence==='monthly') dateObj.setMonth(start.getMonth()+i);
+        else if (data.recurrence==='yearly') dateObj.setFullYear(start.getFullYear()+i);
+        else dateObj.setDate(start.getDate()+i*({daily:1,weekly:7,biweekly:14}[data.recurrence] || 1));
+        const date = [dateObj.getFullYear(),String(dateObj.getMonth()+1).padStart(2,'0'),String(dateObj.getDate()).padStart(2,'0')].join('-');
+        const event = {...data,id:Date.now()+i,date,dateObj,dateStr:date,timeStr:calendar.formatTime(data.time)};
+        events.push(event);
+        calendar.events.push(event);
       }
-
+      save('events',events);
+      calendar.currentDate = start;
+      calendar.selectDate(data.date);
       // Close modal and reset form
       this.closeModal();
     },

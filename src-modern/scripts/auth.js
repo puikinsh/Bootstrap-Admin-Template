@@ -22,24 +22,12 @@ import '../styles/scss/main.scss';
 // Alpine.start() below. The error pages import this module too — they carry no
 // x-data, so nothing is instantiated for them.
 import './components/auth.js';
+import './utils/dashboard-records.js';
 
 function start() {
-  new ThemeManager();
-
-  // A theme toggle is present on these pages, but there is no header component
-  // to wire it up, so it is bound here.
+  const manager = new ThemeManager();
   document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const next =
-        document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-bs-theme', next);
-      try {
-        localStorage.setItem('theme', next);
-      } catch {
-        // Storage unavailable (private mode) — the toggle still works for this
-        // page view, it just will not be remembered.
-      }
-    });
+    button.addEventListener('click', () => manager.toggleTheme());
   });
 
   // Error-page actions. Delegated off data-* attributes rather than inline

@@ -14,7 +14,9 @@ import {
 } from 'bootstrap';
 
 // Import our custom modules
+import { bindActivity } from './utils/activity.js';
 import { ThemeManager } from './utils/theme-manager.js';
+import { createSearchComponent } from './utils/search-component.js';
 import { DashboardManager } from './components/dashboard.js';
 import { NotificationManager } from './utils/notifications.js';
 import { SidebarManager } from './components/sidebar.js';
@@ -60,6 +62,7 @@ class AdminApp {
 
       // Initialize core managers
       this.themeManager = new ThemeManager();
+      bindActivity();
       this.notificationManager = new NotificationManager();
       this.sidebarManager = new SidebarManager();
       this.iconManager = iconManager;
@@ -138,9 +141,12 @@ class AdminApp {
     const currentPage = document.body.dataset.page;
 
     switch (currentPage) {
-      case 'dashboard':
+      case 'dashboard': {
+        const { registerQuickItems } = await import('./components/quick-items.js');
+        registerQuickItems(Alpine);
         this.components.set('dashboard', new DashboardManager());
         break;
+      }
       case 'users':
         await this.initUsersPage();
         break;
@@ -339,7 +345,7 @@ class AdminApp {
       !event.shiftKey &&
       (event.code === 'KeyK' || event.key === 'k' || event.key === 'K');
 
-    if (isSearchShortcut) {
+    if (isSearchShortcut && !event.defaultPrevented && !window.dashboardFlows) {
       event.preventDefault();
       const searchInput = document.querySelector('[data-search-input]');
       if (searchInput) searchInput.focus();
@@ -440,33 +446,7 @@ class AdminApp {
   // Initialize Alpine.js
   initAlpine() {
     // Register Alpine data components
-    Alpine.data('searchComponent', () => ({
-      query: '',
-      results: [],
-      isLoading: false,
-      
-      async search() {
-        if (this.query.length < 2) {
-          this.results = [];
-          return;
-        }
-        
-        this.isLoading = true;
-        // Simulate API search
-        await new Promise(resolve => setTimeout(resolve, 300));
-        
-        this.results = [
-          { title: 'Dashboard', url: '/', type: 'page' },
-          { title: 'Users', url: '/users', type: 'page' },
-          { title: 'Settings', url: '/settings', type: 'page' },
-          { title: 'Analytics', url: '/analytics', type: 'page' }
-        ].filter(item => 
-          item.title.toLowerCase().includes(this.query.toLowerCase())
-        );
-        
-        this.isLoading = false;
-      }
-    }));
+    Alpine.data('searchComponent', createSearchComponent());
 
     Alpine.data('statsCounter', (initialValue = 0, increment = 1) => ({
       value: initialValue,
@@ -479,86 +459,22 @@ class AdminApp {
       }
     }));
 
-    Alpine.data('themeSwitch', () => ({
-      currentTheme: 'light',
-      
+    const manager = this.themeManager;
+    Alpine.data('headerTheme', () => ({
+      currentTheme: manager.getCurrentTheme(),
       init() {
-        this.currentTheme = localStorage.getItem('theme') || 'light';
+        document.addEventListener('metis:theme', event => {
+          this.currentTheme = event.detail.theme;
+        });
       },
-      
       toggle() {
-        this.currentTheme = this.currentTheme === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-bs-theme', this.currentTheme);
-        localStorage.setItem('theme', this.currentTheme);
-      }
+        manager.toggleTheme();
+      },
     }));
 
     Alpine.data('iconDemo', () => ({
       getIcon(iconName) {
         return iconManager.get(iconName);
-      }
-    }));
-
-    // Quick Add Form for Dashboard
-    Alpine.data('quickAddForm', () => ({
-      itemType: 'task',
-      title: '',
-      description: '',
-      priority: 'medium',
-      dateTime: '',
-      assignee: '',
-
-      init() {
-        // Set default date to now
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        this.dateTime = now.toISOString().slice(0, 16);
-      },
-
-      resetForm() {
-        this.itemType = 'task';
-        this.title = '';
-        this.description = '';
-        this.priority = 'medium';
-        this.assignee = '';
-        const now = new Date();
-        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
-        this.dateTime = now.toISOString().slice(0, 16);
-      },
-
-      saveItem() {
-        if (!this.title.trim()) {
-          window.AdminApp.notificationManager.warning('Please enter a title');
-          return;
-        }
-
-        const item = {
-          type: this.itemType,
-          title: this.title,
-          description: this.description,
-          priority: this.itemType === 'task' ? this.priority : null,
-          dateTime: ['event', 'reminder'].includes(this.itemType) ? this.dateTime : null,
-          assignee: this.itemType === 'task' ? this.assignee : null,
-          createdAt: new Date().toISOString()
-        };
-
-        // In a real app, this would send to an API
-        console.log('New item created:', item);
-
-        // Show success notification with item type
-        const typeLabels = {
-          task: 'Task',
-          note: 'Note',
-          event: 'Event',
-          reminder: 'Reminder'
-        };
-
-        window.AdminApp.notificationManager.success(
-          `${typeLabels[this.itemType]} "${this.title}" created successfully!`
-        );
-
-        // Reset form for next use
-        this.resetForm();
       }
     }));
 
@@ -613,4 +529,4 @@ window.AdminApp = app;
 window.IconManager = iconManager;
 
 // Export the app instance for module imports
-export default app; 
+export default app;

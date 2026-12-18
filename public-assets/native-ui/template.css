@@ -1,0 +1,304 @@
+/* The bundled Bootstrap stylesheet is LTR. Mirror its directional utilities
+   only while an RTL language is active. Keep data and code in reading order. */
+html[dir='rtl'] :is(.ms-auto, .ms-0, .ms-1, .ms-2, .ms-3, .ms-4, .ms-5) {
+  margin-left: 0 !important;
+  margin-right: var(--rtl-ms) !important;
+}
+html[dir='rtl'] :is(.me-auto, .me-0, .me-1, .me-2, .me-3, .me-4, .me-5) {
+  margin-right: 0 !important;
+  margin-left: var(--rtl-me) !important;
+}
+.ms-auto {
+  --rtl-ms: auto;
+}
+.ms-0 {
+  --rtl-ms: 0;
+}
+.ms-1 {
+  --rtl-ms: 0.25rem;
+}
+.ms-2 {
+  --rtl-ms: 0.5rem;
+}
+.ms-3 {
+  --rtl-ms: 1rem;
+}
+.ms-4 {
+  --rtl-ms: 1.5rem;
+}
+.ms-5 {
+  --rtl-ms: 3rem;
+}
+.me-auto {
+  --rtl-me: auto;
+}
+.me-0 {
+  --rtl-me: 0;
+}
+.me-1 {
+  --rtl-me: 0.25rem;
+}
+.me-2 {
+  --rtl-me: 0.5rem;
+}
+.me-3 {
+  --rtl-me: 1rem;
+}
+.me-4 {
+  --rtl-me: 1.5rem;
+}
+.me-5 {
+  --rtl-me: 3rem;
+}
+
+html[dir='rtl'] .text-start {
+  text-align: right !important;
+}
+html[dir='rtl'] .text-end {
+  text-align: left !important;
+}
+html[dir='rtl'] .start-0 {
+  left: auto !important;
+  right: 0 !important;
+}
+html[dir='rtl'] .end-0 {
+  right: auto !important;
+  left: 0 !important;
+}
+html[dir='rtl'] .float-start {
+  float: right !important;
+}
+html[dir='rtl'] .float-end {
+  float: left !important;
+}
+html[dir='rtl'] :is(.fa-arrow-right, .bi-arrow-right, .bi-arrow-left)::before {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+html[dir='rtl'] :is(code, pre, kbd, [type='email'], [type='tel'], [type='url'], [type='date']) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir='rtl'] :is(.nav, .navbar-nav, .list-group, .breadcrumb) {
+  padding-inline-start: 0;
+}
+html[dir='rtl'] .breadcrumb-item + .breadcrumb-item {
+  padding: 0 0.5rem 0 0;
+}
+html[dir='rtl'] .breadcrumb-item + .breadcrumb-item::before {
+  float: right;
+  padding: 0 0 0 0.5rem;
+}
+html[dir='rtl'] .dropdown-menu {
+  text-align: start;
+}
+html[dir='rtl'] .dropdown-menu-end[data-bs-popper] {
+  left: 0;
+  right: auto;
+}
+html[dir='rtl'] .dropdown-toggle::after {
+  margin-left: 0;
+  margin-right: 0.25em;
+}
+html[dir='rtl'] .form-select {
+  background-position: left 0.75rem center;
+  padding-left: 2.25rem;
+  padding-right: 0.75rem;
+}
+html[dir='rtl'] .form-check:not(.form-switch) {
+  padding-left: 0;
+  padding-right: 1.5em;
+}
+html[dir='rtl'] .form-check:not(.form-switch) .form-check-input {
+  float: right;
+  margin-left: 0;
+  margin-right: -1.5em;
+}
+html[dir='rtl'] .accordion-button::after {
+  margin-left: 0;
+  margin-right: auto;
+}
+html[dir='rtl'] .modal-header .btn-close {
+  margin-inline: auto calc(-0.5 * var(--bs-modal-header-padding-x));
+}
+html[dir='rtl'] .alert-dismissible {
+  padding-inline: var(--bs-alert-padding-x) 3rem;
+}
+html[dir='rtl'] .alert-dismissible .btn-close {
+  left: 0;
+  right: auto;
+}
+
+html[lang='ar'] :is(a, button, label, small, h1, h2, h3, h4, h5, h6, p) {
+  letter-spacing: normal;
+}
+html[lang='ar'] :is(.btn, .dropdown-item, .nav-link) {
+  line-height: 1.6;
+}
+html:not([lang='en']) :is(.card-header, .card-footer, .btn-toolbar) {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+html:not([lang='en']) :is(.dropdown-item, .btn, .nav-link) {
+  white-space: normal;
+}
+html:not([lang='en']) :is(.card-body, .card-title, .card-header, .breadcrumb, .nav-link) {
+  overflow-wrap: anywhere;
+}
+html[data-legacy-theme='dark'] :is(.text-dark, .text-black) {
+  color: var(--legacy-text) !important;
+}
+html[data-legacy-theme='dark'] :is(.text-muted, .text-secondary) {
+  color: var(--legacy-muted) !important;
+}
+html[data-legacy-theme='dark'] :is(.card, .dropdown-menu, .modal-content, .list-group-item) {
+  --bs-card-border-color: var(--legacy-line);
+  --bs-card-bg: var(--legacy-surface);
+  --bs-card-cap-bg: var(--legacy-surface);
+  --bs-dropdown-bg: var(--legacy-surface);
+  --bs-list-group-bg: var(--legacy-surface);
+  --bs-modal-bg: var(--legacy-surface);
+}
+html[data-legacy-theme='dark'] .table {
+  --bs-table-border-color: var(--legacy-line);
+}
+html[data-legacy-theme='dark'] .table:not(.table-dark, [class*='table-']) {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--legacy-text);
+}
+
+html[data-legacy-theme='dark'] :is(.btn-outline-primary, .btn-outline-secondary) {
+  --bs-btn-color: var(--legacy-text);
+  --bs-btn-border-color: var(--legacy-muted);
+  --bs-btn-hover-color: var(--legacy-text);
+  --bs-btn-hover-bg: var(--legacy-raised);
+}
+html[dir='rtl'] :is(.btn-group, .input-group) > :first-child:not(:last-child) {
+  border-radius: 0 0.4rem 0.4rem 0 !important;
+}
+html[dir='rtl'] :is(.btn-group, .input-group) > :last-child:not(:first-child) {
+  border-radius: 0.4rem 0 0 0.4rem !important;
+}
+html[dir='rtl'] .btn-group > .btn:not(:first-child) {
+  margin-left: 0;
+  margin-right: -1px;
+}
+html[dir='rtl'] :is(.btn, .card-header, .nav-link) {
+  letter-spacing: normal;
+}
+
+/* Keep Metis' fixed rail, collapse button and footer on the same side. */
+html[dir='rtl'] .admin-sidebar {
+  left: auto;
+  right: 0;
+  border-right: 0;
+  border-inline-end: 1px solid var(--bs-border-color);
+}
+html[dir='rtl'] .admin-sidebar .sidebar-nav .nav-link i {
+  margin-inline: 0 0.75rem;
+}
+html[dir='rtl'] .admin-sidebar .sidebar-nav .nav-link.active::before {
+  left: auto;
+  right: -0.75rem;
+}
+html[dir='rtl'] .sidebar-nav .nav-submenu .nav-link {
+  padding-inline: 2.25rem 1rem !important;
+}
+html[dir='rtl'] .sidebar-nav .nav-submenu .nav-link span {
+  text-align: start;
+}
+html[dir='rtl'] .admin-header .search-container .form-control {
+  padding-inline: 0.75rem 2.5rem;
+}
+html[dir='rtl'] .admin-header .navbar-nav > .dropdown:last-child {
+  margin-inline: 0.375rem 0;
+  padding-inline: 0.625rem 0;
+}
+html[dir='rtl'] .admin-header .navbar-nav > .dropdown:last-child::before {
+  left: auto;
+  right: 0;
+}
+html[dir='rtl'] .auth-password .form-control {
+  padding-inline: 0.75rem 2.75rem;
+}
+html[dir='rtl'] .auth-password .auth-password-toggle {
+  left: 0;
+  right: auto;
+}
+html[dir='rtl'] .auth-aside {
+  border-left: 0;
+  border-right: 1px solid var(--bs-border-color);
+}
+html[dir='rtl'] .auth-code {
+  direction: ltr;
+}
+html:not([lang='en']) .sidebar-nav .nav-submenu .nav-link {
+  white-space: normal !important;
+}
+html:not([lang='en']) .admin-main .container-fluid > .d-flex {
+  flex-wrap: wrap;
+  row-gap: 0.75rem;
+}
+@media (min-width: 992px) {
+  html[dir='rtl'] .admin-wrapper {
+    --rail: var(--sidebar-width);
+  }
+  html[dir='rtl'] .admin-wrapper.sidebar-collapsed {
+    --rail: var(--sidebar-mini-width);
+  }
+  html[dir='rtl'] .admin-wrapper :is(.admin-main, .admin-footer) {
+    margin-inline: var(--rail) 0;
+    transition-property: margin-inline-start;
+  }
+  html[dir='rtl'] .sidebar-collapsed .admin-sidebar .sidebar-nav .nav-link i {
+    margin-inline: 0;
+  }
+  html[dir='rtl'] .admin-header .hamburger-menu {
+    left: auto;
+    right: calc(var(--sidebar-width) - 40px - 0.5rem);
+  }
+}
+@media (max-width: 991.98px) {
+  html[dir='rtl'] .admin-sidebar:not(.show) {
+    transform: translateX(100%);
+  }
+}
+@media (max-width: 767.98px) {
+  html[dir='rtl'] .admin-header .navbar-nav {
+    margin-left: 0;
+    margin-right: auto;
+  }
+}
+html[data-legacy-theme='dark'] {
+  --ink-secondary: var(--legacy-muted);
+  --ink-muted: var(--legacy-muted);
+  --ink-primary: var(--legacy-text);
+  --surface-panel: var(--legacy-surface);
+  --surface-sunken: var(--legacy-bg);
+  --surface-hover: var(--legacy-raised);
+  --bs-border-color: var(--legacy-line);
+  --bs-secondary-color: var(--legacy-muted);
+}
+html[data-legacy-theme='dark']
+  :is(.admin-sidebar, .admin-header .navbar, .admin-footer, .auth-main) {
+  background-color: var(--legacy-surface) !important;
+}
+html[data-legacy-theme='dark'] :is(.admin-main, .auth-layout) {
+  background: var(--legacy-bg);
+}
+html[data-legacy-theme='dark'] .admin-header .dropdown-item:hover {
+  background: var(--legacy-raised);
+}
+
+html[data-legacy-theme='dark'] .element-preview-container {
+  background: var(--legacy-raised);
+  border-color: var(--legacy-line);
+  color: var(--legacy-text);
+}
+html[dir='rtl'] .stats-card :is(.h3, .small) {
+  direction: ltr;
+  text-align: right;
+}
+html[dir='rtl'] .sidebar-nav .nav-link .badge {
+  margin-inline-start: 0.5rem;
+}

@@ -93,4 +93,18 @@
 @import "themes/light";
 
 // 9. Include utilities and helpers
-@import "abstracts/utilities"; 
+@import "abstracts/utilities";
+
+:root[style*="--metis-accent"] {
+  .admin-sidebar .nav .nav-link.active, .btn-primary {
+    background-color: var(--metis-accent);
+    border-color: var(--metis-accent);
+  }
+  .btn-outline-primary {
+    --bs-btn-color: var(--metis-accent);
+    --bs-btn-border-color: var(--metis-accent);
+  }
+}
+.admin-header [data-mark-read] { min-height: 40px; }
+.admin-header .dropdown-menu { max-width: 95vw; }
+.admin-header .search-container [x-show="results.length > 0"] { max-height: 55vh; overflow-y:auto; }

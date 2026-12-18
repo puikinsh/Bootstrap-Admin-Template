@@ -1,3 +1,4 @@
+import { csv, details } from '../utils/actions.js';
 import Alpine from 'alpinejs';
 import Swal from 'sweetalert2';
 import { createSearchComponent } from '../utils/search-component.js';
@@ -78,14 +79,20 @@ document.addEventListener('alpine:init', () => {
     ],
 
     init() {
-      // Get current theme from document or localStorage
-      const currentTheme = document.documentElement.getAttribute('data-bs-theme') || 
-                          localStorage.getItem('theme') || 'light';
-      
-      // Update settings theme to match current theme
-      this.settings.theme = currentTheme;
-      
       this.loadSettings();
+      this.storageUsed = Number(localStorage.getItem('metis.demo.storage')) || this.storageUsed;
+      this.settings.theme = document.documentElement.dataset.themeMode;
+      let currentLanguage = document.documentElement.lang;
+      this.settings.language = currentLanguage;
+      window.addEventListener('legacychange', ({ detail }) => {
+        if (detail.lang !== currentLanguage) {
+          this.settings.language = detail.lang;
+          currentLanguage = detail.lang;
+        }
+      });
+      document.addEventListener('metis:theme', event => {
+        this.settings.theme = event.detail.mode;
+      });
     },
 
     // Computed Properties
@@ -125,11 +132,8 @@ document.addEventListener('alpine:init', () => {
         localStorage.setItem('appSettings', JSON.stringify(this.settings));
         this.showNotification('Settings saved successfully!', 'success');
         
-        // Apply theme change immediately and sync with global theme system
-        if (this.settings.theme) {
-          document.documentElement.setAttribute('data-bs-theme', this.settings.theme);
-          localStorage.setItem('theme', this.settings.theme);
-        }
+        document.dispatchEvent(new CustomEvent('metis:theme-request', { detail: this.settings.theme }));
+        window.legacyPreferences.setLanguage(this.settings.language);
       } catch (error) {
         this.showNotification('Failed to save settings', 'error');
         console.error('Failed to save settings:', error);
@@ -169,7 +173,8 @@ document.addEventListener('alpine:init', () => {
         localStorage.removeItem('appSettings');
         
         // Apply default theme
-        document.documentElement.setAttribute('data-bs-theme', 'light');
+        document.dispatchEvent(new CustomEvent('metis:theme-request', { detail: 'light' }));
+        window.legacyPreferences.setLanguage('en');
         
         this.showNotification('Settings reset to defaults', 'success');
       }
@@ -187,7 +192,6 @@ document.addEventListener('alpine:init', () => {
     // Theme Management
     setTheme(theme) {
       this.settings.theme = theme;
-      document.documentElement.setAttribute('data-bs-theme', theme);
       
       // Save immediately for theme changes
       this.saveSettings();
@@ -195,16 +199,17 @@ document.addEventListener('alpine:init', () => {
 
     // Storage Management
     clearCache() {
-      // Simulate cache clearing
-      this.showNotification('Cache cleared successfully', 'success');
+      // The template only has a simulated storage quota.
+      localStorage.setItem('metis.demo.storage',String(Math.max(this.storageUsed-5,30)));
+      this.showNotification('Demo cache cleared', 'success');
       
       // Simulate storage reduction
       this.storageUsed = Math.max(this.storageUsed - 5, 30);
     },
 
     optimizeStorage() {
-      // Simulate storage optimization
-      this.showNotification('Storage optimized successfully', 'success');
+      localStorage.setItem('metis.demo.storage',String(Math.max(this.storageUsed-2,35)));
+      this.showNotification('Demo storage optimized', 'success');
       
       // Simulate storage reduction
       this.storageUsed = Math.max(this.storageUsed - 2, 35);
@@ -232,7 +237,7 @@ document.addEventListener('alpine:init', () => {
           filename = 'settings-export.csv';
           break;
         case 'pdf':
-          this.showNotification('PDF export would be generated here', 'info');
+          details('Settings',[JSON.stringify(this.settings,null,2)],true);
           return;
         case 'xml':
           content = this.convertToXML(exportData);
@@ -260,20 +265,20 @@ document.addEventListener('alpine:init', () => {
 
     convertToCSV(data) {
       const rows = [];
-      rows.push('Setting,Value');
+      rows.push(['Setting','Value']);
       
       const flattenObject = (obj, prefix = '') => {
         for (const key in obj) {
           if (typeof obj[key] === 'object' && obj[key] !== null) {
             flattenObject(obj[key], prefix + key + '.');
           } else {
-            rows.push(`${prefix}${key},${obj[key]}`);
+            rows.push([prefix+key,obj[key]]);
           }
         }
       };
       
       flattenObject(data.settings);
-      return rows.join('\n');
+      return csv(rows);
     },
 
     convertToXML(data) {
@@ -316,37 +321,4 @@ document.addEventListener('alpine:init', () => {
 
   // Search component for header
   Alpine.data('searchComponent', createSearchComponent({ getResults: () => [] }));
-
-  // Theme switch component
-  Alpine.data('themeSwitch', () => ({
-    currentTheme: 'light',
-
-    init() {
-      this.currentTheme = localStorage.getItem('theme') || 'light';
-      document.documentElement.setAttribute('data-bs-theme', this.currentTheme);
-    },
-
-    toggle() {
-      this.currentTheme = this.currentTheme === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-bs-theme', this.currentTheme);
-      localStorage.setItem('theme', this.currentTheme);
-    }
-  }));
-
-  // Also register search and theme components for this page
-
-  Alpine.data('themeSwitch', () => ({
-    currentTheme: 'light',
-    
-    init() {
-      this.currentTheme = document.documentElement.getAttribute('data-bs-theme') || 
-                         localStorage.getItem('theme') || 'light';
-    },
-    
-    toggle() {
-      this.currentTheme = this.currentTheme === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-bs-theme', this.currentTheme);
-      localStorage.setItem('theme', this.currentTheme);
-    }
-  }));
 });

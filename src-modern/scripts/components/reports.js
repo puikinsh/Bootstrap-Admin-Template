@@ -1,3 +1,4 @@
+import { csv, details, download, load, save, t } from '../utils/actions.js';
 import Alpine from 'alpinejs';
 import Swal from 'sweetalert2';
 import zoomPlugin from 'chartjs-plugin-zoom';
@@ -35,6 +36,9 @@ document.addEventListener('alpine:init', () => {
 
     init() {
       this.loadSampleData();
+      this.recentReports = load('reports',this.recentReports);
+      this.$watch('recentReports',value => save('reports',value));
+      this.refreshReports();
       
       // Delay chart initialization to ensure DOM is fully ready
       setTimeout(() => {
@@ -95,63 +99,87 @@ document.addEventListener('alpine:init', () => {
       ];
     },
 
-    updateDateRange() {
-      console.log('Date range updated to:', this.dateRange);
+    customDays:30,
+    async updateDateRange() {
+      if (this.dateRange === 'custom') {
+        const result = await Swal.fire({
+          titleText:t('Number of days','Días','عدد الأيام'),input:'number',
+          inputAttributes:{min:1,max:366,step:1},inputValue:this.customDays,showCancelButton:true
+        });
+        if (result.isConfirmed) this.customDays = Math.min(366,Math.max(1,Math.floor(Number(result.value))));
+        else this.dateRange='30d';
+      }
       this.refreshData();
     },
 
-    updateReportType() {
-      console.log('Report type updated to:', this.reportType);
-      this.refreshData();
-    },
-
-    applyFilters() {
-      console.log('Applying filters:', {
-        dateRange: this.dateRange,
-        reportType: this.reportType,
-        exportFormat: this.exportFormat
-      });
-      this.refreshData();
-      this.showNotification('Filters applied successfully!', 'success');
-    },
+    updateReportType() {this.refreshData();},
+    applyFilters() {this.refreshData();},
 
     refreshData() {
-      // Simulate data refresh based on filters
-      this.kpis.revenue = Math.floor(Math.random() * 50000) + 100000;
-      this.kpis.orders = Math.floor(Math.random() * 500) + 1000;
-      this.kpis.customers = Math.floor(Math.random() * 200) + 800;
-      
-      // Refresh charts if they exist
-      if (this.chartsInitialized) {
-        this.updateCharts();
-      }
+      const days = {'1y':365,custom:this.customDays}[this.dateRange] || parseInt(this.dateRange,10);
+      this.kpis.revenue = Math.round(days*125750/30);
+      this.kpis.orders = Math.round(days*1247/30);
+      this.kpis.customers = Math.round(days*892/30);
+      if (this.chartsInitialized) this.updateCharts(days);
     },
 
-    scheduleReport() {
-      this.showNotification('Report scheduling would open here', 'info');
+    async scheduleReport() {
+      const result = await Swal.fire({
+        titleText:t('Generate on next visit after','Generar al volver después de','إنشاء في الزيارة التالية بعد'),
+        input:'date',inputAttributes:{min:new Date().toISOString().slice(0,10)},showCancelButton:true
+      });
+      if (result.isConfirmed && result.value) this.generateReport(result.value);
     },
 
-    generateReport() {
-      this.showNotification('New report generation would start here', 'info');
+    snapshot() {
+      const data = this.kpis;
+      const fields = {sales:['orders','revenue'],financial:['revenue','revenueChange'],
+        customers:['customers','conversionRate'],inventory:['orders']};
+      const snapshot = Object.fromEntries((fields[this.reportType] || Object.keys(data)).map(name=>[name,data[name]]));
+      if (this.reportType === 'inventory') snapshot.topProducts = this.topProducts;
+      return snapshot;
+    },
+
+    generateReport(due = '') {
+      const range = this.dateRange === 'custom' ? this.customDays+'d' : this.dateRange;
+      const report = {id:'RPT-'+Date.now(),name:this.reportType+' · '+range,type:this.reportType,
+        dateRange:range,generated:due || new Date().toISOString().slice(0,10),due,
+        status:due?'generating':'ready',data:this.snapshot()};
+      this.recentReports.unshift(report);
+      this.refreshReports();
+      this.$nextTick(() => document.querySelector('main table:last-of-type')?.scrollIntoView({block:'center'}));
     },
 
     exportData() {
-      const fileName = `report_${this.reportType}_${Date.now()}.${this.exportFormat}`;
-      this.showNotification(`Exporting data as ${fileName}...`, 'success');
+      this.downloadReport({name:this.reportType,type:this.reportType,dateRange:this.dateRange,data:this.snapshot()});
     },
 
     refreshReports() {
-      this.showNotification('Reports refreshed!', 'success');
+      this.recentReports.forEach(report => {
+        if (report.status === 'generating' && (!report.due || report.due <= new Date().toISOString().slice(0,10))) {
+          report.status = 'ready';
+          report.data ||= this.snapshot();
+        }
+      });
     },
 
     downloadReport(report) {
-      console.log('Downloading report:', report);
-      this.showNotification(`Downloading ${report.name}...`, 'success');
+      if (report.status && report.status !== 'ready') return details(report.name,[report.generated,report.status]);
+      const rows = Object.entries({...report,data:undefined,...report.data})
+        .filter(([,value])=>value!==undefined).map(([name,value])=>[name,typeof value==='object'?JSON.stringify(value):value]);
+      if (this.exportFormat==='json') return download('report.json',JSON.stringify(report,null,2),'application/json');
+      if (this.exportFormat==='pdf') return details(report.name,rows.map(row=>row.join(' · ')),true);
+      const tabs = this.exportFormat==='excel';
+      download(tabs?'report.tsv':'report.csv',csv(rows,tabs?'\t':','),'text/csv');
     },
 
     shareReport(report) {
-      console.log('Sharing report:', report);
-      this.showNotification('Share functionality would open here', 'info');
+      const summary = JSON.stringify(report,null,2);
+      Swal.fire({titleText:report.name,input:'textarea',inputValue:summary,showCancelButton:true,
+        confirmButtonText:t('Copy','Copiar','نسخ'),preConfirm:async value => {
+          try { await navigator.clipboard.writeText(value); }
+          catch { Swal.showValidationMessage(t('Select and copy the text','Selecciona y copia el texto','حدد النص وانسخه')); }
+        }});
     },
 
     duplicateReport(report) {
@@ -421,9 +449,14 @@ document.addEventListener('alpine:init', () => {
       }
     },
 
-    updateCharts() {
-      // This would be called when filters change to update chart data
-      console.log('Updating charts with new data...');
+    updateCharts(count) {
+      const chart = charts.revenueTrends;
+      if (!chart) return;
+      const {revenue,profit} = this.generateRevenueTrendsData(count);
+      chart.data.labels = this.buildDayLabels(count);
+      chart.data.datasets[0].data = revenue;
+      chart.data.datasets[1].data = profit;
+      chart.update();
     }
     };
   });

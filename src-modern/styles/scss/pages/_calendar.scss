@@ -1048,8 +1048,8 @@
 
 .add-event-btn {
   position: fixed;
-  bottom: 2rem;
-  right: 2rem;
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  inset-inline-end: 2rem;
   width: 60px;
   height: 60px;
   border-radius: 50%;
@@ -1073,8 +1073,8 @@
   @include media-breakpoint-down(sm) {
     width: 50px;
     height: 50px;
-    bottom: 1rem;
-    right: 1rem;
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+    inset-inline-end: 1rem;
   }
 }
 

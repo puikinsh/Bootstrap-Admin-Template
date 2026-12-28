@@ -97,9 +97,9 @@
     "globals": "^17.15.0",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "sass": "^1.109.0",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   },
   "browserslist": [
     "> 1%",

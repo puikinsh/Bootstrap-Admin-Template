@@ -94,7 +94,7 @@
     "@eslint/js": "^10.0.1",
     "autoprefixer": "^10.7.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "rimraf": "^6.1.5",
